@@ -1300,6 +1300,9 @@
 "Shortcuts that are off can be turned on in Settings > Shortcuts & apps.": "关闭的快捷键可以在 设置 > 快捷键和应用 中打开。",
 "off": "已关闭",
 "↑ ↓ to choose · Tab or Enter to take it · Esc to close": "↑ ↓ 选择 · Tab 或 Enter 选用 · Esc 关闭",
+"Fonts": "字体",
+"When a Jarvis window opens": "打开 Jarvis 窗口时",
+"The lettering comes from Google Fonts, which sees your internet address and nothing else. Without internet, Jarvis uses Windows fonts.": "文字字体来自 Google Fonts，它只能看到你的网络地址，别的都看不到。没有网络时，Jarvis 使用 Windows 字体。",
 "@patterns": [
 [
 "^· (\\d+) steps · shown by you$",

@@ -1300,6 +1300,9 @@
 "Shortcuts that are off can be turned on in Settings > Shortcuts & apps.": "Wyłączone skróty można włączyć w Ustawienia > Skróty i aplikacje.",
 "off": "wyłączone",
 "↑ ↓ to choose · Tab or Enter to take it · Esc to close": "↑ ↓, aby wybrać · Tab lub Enter, aby użyć · Esc, aby zamknąć",
+"Fonts": "Czcionki",
+"When a Jarvis window opens": "Gdy otwiera się okno Jarvisa",
+"The lettering comes from Google Fonts, which sees your internet address and nothing else. Without internet, Jarvis uses Windows fonts.": "Czcionki pochodzą z Google Fonts, które widzi Twój adres internetowy i nic więcej. Bez internetu Jarvis używa czcionek Windows.",
 "@patterns": [
 [
 "^· (\\d+) steps · shown by you$",

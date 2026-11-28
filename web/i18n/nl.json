@@ -1300,6 +1300,9 @@
 "Shortcuts that are off can be turned on in Settings > Shortcuts & apps.": "Sneltoetsen die uit staan kun je aanzetten in Instellingen > Sneltoetsen en apps.",
 "off": "uit",
 "↑ ↓ to choose · Tab or Enter to take it · Esc to close": "↑ ↓ om te kiezen · Tab of Enter om over te nemen · Esc om te sluiten",
+"Fonts": "Lettertypen",
+"When a Jarvis window opens": "Als er een Jarvis-venster opent",
+"The lettering comes from Google Fonts, which sees your internet address and nothing else. Without internet, Jarvis uses Windows fonts.": "De letters komen van Google Fonts, dat je internetadres ziet en verder niets. Zonder internet gebruikt Jarvis de lettertypen van Windows.",
 "@patterns": [
 [
 "^· (\\d+) steps · shown by you$",

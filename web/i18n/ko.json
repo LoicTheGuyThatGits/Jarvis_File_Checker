@@ -1300,6 +1300,9 @@
 "Shortcuts that are off can be turned on in Settings > Shortcuts & apps.": "꺼진 단축키는 설정 > 단축키 및 앱에서 켤 수 있습니다.",
 "off": "꺼짐",
 "↑ ↓ to choose · Tab or Enter to take it · Esc to close": "↑ ↓로 선택 · Tab 또는 Enter로 사용 · Esc로 닫기",
+"Fonts": "글꼴",
+"When a Jarvis window opens": "Jarvis 창이 열릴 때",
+"The lettering comes from Google Fonts, which sees your internet address and nothing else. Without internet, Jarvis uses Windows fonts.": "글꼴은 Google Fonts에서 가져오며, Google은 인터넷 주소만 볼 수 있고 그 밖에는 아무것도 보지 못합니다. 인터넷이 없으면 Jarvis는 Windows 글꼴을 사용합니다.",
 "@patterns": [
 [
 "^· (\\d+) steps · shown by you$",

@@ -48,7 +48,7 @@ with sync_playwright() as pw:
                 "localStorage.setItem('jarvis-chats-v1', JSON.stringify([{id:'a',title:'one',messages:[]},{id:'b',title:'two',messages:[]}]))")
     pg.reload(); pg.wait_for_timeout(800)
     pg.evaluate("window.JarvisUI.openPane('privacy')"); pg.wait_for_selector("#privacy-groups .privacy-group")
-    assert pg.locator("#privacy-outside li").count() == 11 and pg.locator("#privacy-outside li.on").count() == 4   # weather, search, telegram, updates
+    assert pg.locator("#privacy-outside li").count() == 12 and pg.locator("#privacy-outside li.on").count() == 5   # weather, search, telegram, updates, fonts
     rows = pg.locator("#privacy-groups .privacy-group"); assert rows.count() == 13
     notes = pg.locator(".privacy-group:has(button[data-key=notes])")
     assert "2 files" in notes.inner_text(), notes.inner_text()

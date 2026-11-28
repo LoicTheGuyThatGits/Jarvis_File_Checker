@@ -1300,6 +1300,9 @@
 "Shortcuts that are off can be turned on in Settings > Shortcuts & apps.": "Los atajos apagados se pueden activar en Ajustes > Atajos y apps.",
 "off": "apagado",
 "↑ ↓ to choose · Tab or Enter to take it · Esc to close": "↑ ↓ para elegir · Tab o Intro para tomarlo · Esc para cerrar",
+"Fonts": "Fuentes",
+"When a Jarvis window opens": "Cuando se abre una ventana de Jarvis",
+"The lettering comes from Google Fonts, which sees your internet address and nothing else. Without internet, Jarvis uses Windows fonts.": "Las letras vienen de Google Fonts, que ve tu dirección de internet y nada más. Sin internet, Jarvis usa las fuentes de Windows.",
 "@patterns": [
 [
 "^· (\\d+) steps · shown by you$",

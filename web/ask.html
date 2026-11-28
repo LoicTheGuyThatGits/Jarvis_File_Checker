@@ -6,7 +6,8 @@
   <link rel="icon" href="/icons/jarvis.png" type="image/png">
   <title>Jarvis Ask</title>
   <script>try{var d=document.documentElement,t=localStorage.getItem('jarvis-theme-v1');if(t)d.setAttribute('data-theme',t);var l=localStorage.getItem('jarvis-ui-lang')||'en';if(l!=='en')d.classList.add('i18n-pending');if(l==='ar'||l==='he')d.dir='rtl'}catch(e){}</script>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600&family=Rajdhani:wght@500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <!-- the fonts load without holding the page up: offline, or where Google Fonts is blocked, Jarvis shows at once in Windows fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600&family=Rajdhani:wght@500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/css/app.css">
   <style>
     html,body{height:100%}

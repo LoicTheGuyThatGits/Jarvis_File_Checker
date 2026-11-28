@@ -1300,6 +1300,9 @@
 "Shortcuts that are off can be turned on in Settings > Shortcuts & apps.": "אפשר להפעיל קיצורים כבויים בהגדרות > קיצורי דרך ואפליקציות.",
 "off": "כבוי",
 "↑ ↓ to choose · Tab or Enter to take it · Esc to close": "↑ ↓ לבחירה · Tab או Enter לבחירה בה · Esc לסגירה",
+"Fonts": "גופנים",
+"When a Jarvis window opens": "כשנפתח חלון של Jarvis",
+"The lettering comes from Google Fonts, which sees your internet address and nothing else. Without internet, Jarvis uses Windows fonts.": "הגופנים מגיעים מ-Google Fonts, שרואה את כתובת האינטרנט שלכם ותו לא. בלי אינטרנט, Jarvis משתמש בגופנים של Windows.",
 "@patterns": [
 [
 "^· (\\d+) steps · shown by you$",

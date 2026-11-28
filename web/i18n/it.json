@@ -1296,6 +1296,9 @@
 "Shortcuts that are off can be turned on in Settings > Shortcuts & apps.": "Le scorciatoie spente si possono attivare in Impostazioni > Scorciatoie e app.",
 "off": "spenta",
 "↑ ↓ to choose · Tab or Enter to take it · Esc to close": "↑ ↓ per scegliere · Tab o Invio per prenderlo · Esc per chiudere",
+"Fonts": "Caratteri",
+"When a Jarvis window opens": "Quando si apre una finestra di Jarvis",
+"The lettering comes from Google Fonts, which sees your internet address and nothing else. Without internet, Jarvis uses Windows fonts.": "I caratteri vengono da Google Fonts, che vede il tuo indirizzo internet e nient'altro. Senza internet, Jarvis usa i caratteri di Windows.",
 "@patterns": [
 [
 "^· (\\d+) steps · shown by you$",

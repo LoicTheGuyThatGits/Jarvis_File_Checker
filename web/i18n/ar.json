@@ -1300,6 +1300,9 @@
 "Shortcuts that are off can be turned on in Settings > Shortcuts & apps.": "يمكن تشغيل الاختصارات المتوقفة من الإعدادات > الاختصارات والتطبيقات.",
 "off": "متوقف",
 "↑ ↓ to choose · Tab or Enter to take it · Esc to close": "↑ ↓ للاختيار · Tab أو Enter للاستخدام · Esc للإغلاق",
+"Fonts": "الخطوط",
+"When a Jarvis window opens": "عند فتح نافذة Jarvis",
+"The lettering comes from Google Fonts, which sees your internet address and nothing else. Without internet, Jarvis uses Windows fonts.": "تأتي الخطوط من Google Fonts، التي ترى عنوانك على الإنترنت ولا شيء غيره. من دون إنترنت، يستخدم Jarvis خطوط Windows.",
 "@patterns": [
 [
 "^· (\\d+) steps · shown by you$",

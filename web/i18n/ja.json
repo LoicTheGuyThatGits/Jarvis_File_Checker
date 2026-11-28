@@ -1300,6 +1300,9 @@
 "Shortcuts that are off can be turned on in Settings > Shortcuts & apps.": "オフのショートカットは 設定 > ショートカットとアプリ でオンにできます。",
 "off": "オフ",
 "↑ ↓ to choose · Tab or Enter to take it · Esc to close": "↑ ↓ で選択 · Tab か Enter で決定 · Esc で閉じる",
+"Fonts": "フォント",
+"When a Jarvis window opens": "Jarvis のウィンドウを開いたとき",
+"The lettering comes from Google Fonts, which sees your internet address and nothing else. Without internet, Jarvis uses Windows fonts.": "文字のフォントは Google Fonts から読み込まれ、Google にはインターネットアドレスだけが見えます。インターネットがないときは Windows のフォントを使います。",
 "@patterns": [
 [
 "^· (\\d+) steps · shown by you$",

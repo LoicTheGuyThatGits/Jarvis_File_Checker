@@ -3460,6 +3460,8 @@ def privacy_outside() -> list[dict]:
          "what": "The names of your stops go to transport.opendata.ch for the timetable."},
         {"key": "updates", "name": "Updates", "on": bool(filecheck_config().get("auto", True)),
          "what": "Jarvis asks GitHub for the list of its newest files. Nothing about you is sent."},
+        {"key": "fonts", "name": "Fonts", "on": True, "when": "When a Jarvis window opens",
+         "what": "The lettering comes from Google Fonts, which sees your internet address and nothing else. Without internet, Jarvis uses Windows fonts."},
     ]
     return out
 
