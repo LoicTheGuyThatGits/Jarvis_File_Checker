@@ -13,6 +13,7 @@
       try {
         var d = document.documentElement, get = function (k) { return localStorage.getItem(k); };
         var theme = get('jarvis-theme-v1'); if (theme) d.setAttribute('data-theme', theme);
+        if (get('jarvis-ui-mode') === 'minimal') d.setAttribute('data-ui', 'minimal');   /* Settings > Appearance > Interface */
         var mode = get('jarvis-boot-mode') || 'first', id = '__BOOT_ID__';
         var play = mode === 'every' ? get('jarvis-boot-id') !== id : mode === 'first' ? !get('jarvis-boot-seen') : false;
         /* Windows "Animation effects" off makes the page still, unless Settings > Look > Animations says otherwise. */
@@ -26,8 +27,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- the fonts load without holding the page up: offline, or where Google Fonts is blocked, Jarvis shows at once in Windows fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Rajdhani:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Orbitron:wght@400;500;600;700&family=Rajdhani:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/minimal.css">
   <script>try{var l=localStorage.getItem('jarvis-ui-lang')||'en';if(l!=='en')document.documentElement.classList.add('i18n-pending');if(l==='ar'||l==='he')document.documentElement.dir='rtl'}catch(e){}</script>
 </head>
 <body>
@@ -133,6 +135,57 @@
     </div>
   </div>
 
+  <!-- Minimal interface: minimal.js moves Classic's conversation, message box and chat list in here, and back -->
+  <div class="m-shell" id="m-shell">
+    <header class="m-top">
+      <span class="m-word" data-no-i18n>JARVIS</span>
+      <div class="m-top-right">
+        <span class="m-chips" id="m-chips"></span>
+        <button type="button" class="m-t" id="m-settings" aria-haspopup="dialog">Settings</button>
+        <span class="m-clock" data-no-i18n><b id="m-time">--:--</b> · <span id="m-date"></span></span>
+      </div>
+    </header>
+    <div class="m-cols">
+      <aside class="m-chats" aria-label="Chats">
+        <button type="button" class="m-t m-new" id="m-new">+ New chat</button>
+        <div class="m-label">CHATS</div>
+        <div id="m-chat-slot"></div>
+        <span class="m-grow"></span>
+        <button type="button" class="m-t m-del" id="m-delete">Delete current chat</button>
+      </aside>
+      <main class="m-centre">
+        <div class="m-reactor" id="m-reactor" data-state="idle" role="img" aria-label="Arc reactor, shows what Jarvis is doing">
+          <div class="m-halo" aria-hidden="true"></div>
+          <div class="m-base" aria-hidden="true"></div>
+          <div class="m-ticks" aria-hidden="true"></div>
+          <div class="m-arcs" aria-hidden="true"></div>
+          <div class="m-coil" aria-hidden="true"></div>
+          <div class="m-disc" aria-hidden="true"></div>
+          <div class="m-core" aria-hidden="true"></div>
+          <div class="m-name" aria-hidden="true" data-no-i18n>JARVIS</div>
+        </div>
+        <p class="m-status" id="m-status" role="status" data-no-i18n></p>
+        <section class="m-log" id="m-log" aria-label="Conversation" tabindex="0">
+          <p class="m-empty" id="m-empty">How can I help?</p>
+        </section>
+        <div class="m-input" id="m-input-slot">
+          <p class="m-note hidden" id="m-note" data-no-i18n></p>
+        </div>
+        <div class="m-toggles">
+          <button type="button" class="m-t" id="m-voice" aria-pressed="false" data-no-i18n>Voice off</button>
+          <button type="button" class="m-t" id="m-call" aria-pressed="false" data-no-i18n>Call</button>
+          <button type="button" class="m-t" id="m-computer" aria-pressed="false" data-no-i18n>Computer off</button>
+        </div>
+      </main>
+      <aside class="m-system" aria-label="System usage">
+        <div class="m-label">SYSTEM</div>
+        <div id="m-stats" data-no-i18n></div>
+        <div class="m-sep" id="m-sep"></div>
+        <p class="m-count" id="m-count" data-no-i18n></p>
+      </aside>
+    </div>
+  </div>
+
   <div id="settings-backdrop" class="settings-backdrop hidden"></div>
   <section id="settings" class="settings-panel hidden" role="dialog" aria-modal="true" aria-label="Settings">
     <header class="settings-head">
@@ -169,6 +222,12 @@
 
     <div class="settings-pane" id="pane-look" role="tabpanel" aria-labelledby="tab-look">
       <div class="pane-intro"><h2 class="pane-title">Appearance</h2><p>How Jarvis looks: its style, the system panel, animations and the start-up sequence.</p></div>
+      <div class="settings-section">
+        <h2 class="settings-heading">Interface</h2>
+        <div class="settings-field"><label for="ui-mode">Layout</label>
+          <select id="ui-mode"><option value="classic">Classic</option><option value="minimal">Minimal</option></select></div>
+        <p class="settings-note">Classic is the full HUD. Minimal is a calm layout around the arc reactor: your chats, the conversation and the system charts. Both use the colour style below, and switching keeps your open chat, what you were typing, and voice, call and computer mode as they are.</p>
+      </div>
       <div class="settings-section">
         <h2 class="settings-heading">Interface style</h2>
         <div class="theme-grid" id="theme-grid" role="radiogroup" aria-label="Interface style"></div>
@@ -1105,5 +1164,6 @@
   <script src="/js/updates.js"></script>
   <script src="/js/privacy.js"></script>
   <script src="/js/safe.js"></script>
+  <script src="/js/minimal.js"></script>
 </body>
 </html>

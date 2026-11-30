@@ -240,11 +240,37 @@
         }
         next(); return;
       }
+      if (document.documentElement.getAttribute('data-ui') === 'minimal') meterOn();
       var url = URL.createObjectURL(item.blob);
       var finish = function () { player.onended = player.onerror = null; URL.revokeObjectURL(url); next(); };
       player.onended = player.onerror = finish; player.src = url;
       var p = player.play(); if (p && p.catch) p.catch(finish);
     });
+  }
+  /* How loud the natural voice is right now, for the Minimal reactor ("jarvis:speech-level" events, 0 to 1). The audio is routed
+     through a level meter only after the Minimal interface has been used, and only when audio can play, so Classic's sound path
+     is unchanged otherwise. */
+  var meter = null;
+  function meterOn() {
+    if (meter) { if (meter.ctx.state === 'suspended') meter.ctx.resume(); return; }
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+      var ctx = chirpCtx || new Ctx(); chirpCtx = ctx;
+      if (ctx.state !== 'running') { ctx.resume(); return; }            /* not yet: the beat fallback covers this sentence */
+      var src = ctx.createMediaElementSource(player), an = ctx.createAnalyser();
+      an.fftSize = 512; src.connect(an); an.connect(ctx.destination);
+      var buf = new Uint8Array(an.fftSize);
+      meter = { ctx: ctx, an: an };
+      player.addEventListener('play', function () { if (ctx.state !== 'running') ctx.resume(); });   /* routed audio needs a running context */
+      (function tick() {
+        if (!player.paused && !player.ended) {
+          an.getByteTimeDomainData(buf); var sum = 0;
+          for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
+          window.dispatchEvent(new CustomEvent('jarvis:speech-level', { detail: { level: Math.min(1, Math.sqrt(sum / buf.length) * 4) } }));
+        }
+        setTimeout(tick, 40);
+      })();
+    } catch (e) { meter = null; }
   }
   function stopRemote() {
     queue.forEach(function (i) { if (i.ctrl) { try { i.ctrl.abort(); } catch (e) {} } });
@@ -262,6 +288,7 @@
     u.rate = voice.rate; u.pitch = voice.pitch;
     var done = false; function end() { if (!done) { done = true; setSpeaking(-1); } }
     u.onstart = function () {}; u.onend = end; u.onerror = end;
+    u.onboundary = function (e) { if (!e.name || e.name === 'word') window.dispatchEvent(new Event('jarvis:speech-beat')); };   /* the Minimal reactor pulses with the words */
     if (active === 0 && voice.chirp) { chirp(); burstAt = now + 190; }   /* a soft chirp, then the voice */
     setSpeaking(1);
     var delay = Math.max(0, burstAt - now);

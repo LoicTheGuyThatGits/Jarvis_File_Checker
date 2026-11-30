@@ -33,6 +33,7 @@
     if (d.disk) push('disk', d.disk.read_mbps, d.disk.write_mbps);
     if (d.net) push('net', d.net.down_mbps, d.net.up_mbps);
     buildCharts(); updateTexts(); updateBattery(d.battery); updateCores(); kick();
+    window.dispatchEvent(new CustomEvent('jarvis:system', { detail: d }));   /* the Minimal interface draws its own charts from this */
   }
   function fmtRate(v) { return v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2); }
   function valueText(key) {
@@ -155,13 +156,14 @@
     }
   }
   var raf = 0, lastFrame = 0;
-  function running() { return !document.hidden && ((sysEnabled && !sys.classList.contains('hidden')) || bigOpen); }
+  function minimalUi() { return document.documentElement.getAttribute('data-ui') === 'minimal'; }
+  function running() { return !document.hidden && ((sysEnabled && (minimalUi() || !sys.classList.contains('hidden'))) || bigOpen); }
   function frame(ts) {
-    raf = 0; if (!running()) return;
+    raf = 0; if (!running() || (minimalUi() && !bigOpen)) return;
     if (ts - lastFrame >= 33) { lastFrame = ts; var now = Date.now(); refreshColors(ts); charts.forEach(function (c) { if (has(c.key) && c.cv.clientWidth) drawChart(c, now); }); }
     raf = requestAnimationFrame(frame);
   }
-  function kick() { if (!raf && running()) raf = requestAnimationFrame(frame); }
+  function kick() { if (!raf && running() && (!minimalUi() || bigOpen)) raf = requestAnimationFrame(frame); }   /* Classic's canvases are not on screen in Minimal */
 
   /* ----- polling ----- */
   function pollSys() { if (running()) api('/api/system').then(ingest).catch(function () {}); }

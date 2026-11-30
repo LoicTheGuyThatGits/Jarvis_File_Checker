@@ -69,9 +69,9 @@ SETTINGS_LOADED_FROM: Path | None = None
 #   app/   the program      web/   the page (index.html, css/, js/, icons/)      data/   your saved data
 JS = "text/javascript; charset=utf-8"
 STATIC_FILES = {
-    "/css/app.css": ("css/app.css", "text/css; charset=utf-8"),
+    "/css/app.css": ("css/app.css", "text/css; charset=utf-8"), "/css/minimal.css": ("css/minimal.css", "text/css; charset=utf-8"),
     "/js/app.js": ("js/app.js", JS), "/js/ui.js": ("js/ui.js", JS), "/js/features.js": ("js/features.js", JS),
-    "/js/tools.js": ("js/tools.js", JS), "/js/docs.js": ("js/docs.js", JS), "/js/telegram.js": ("js/telegram.js", JS), "/js/code.js": ("js/code.js", JS), "/js/wake.js": ("js/wake.js", JS), "/js/mail.js": ("js/mail.js", JS), "/js/shortcuts.js": ("js/shortcuts.js", JS), "/js/planner.js": ("js/planner.js", JS), "/js/notes.js": ("js/notes.js", JS), "/js/extras.js": ("js/extras.js", JS), "/js/phone.js": ("js/phone.js", JS), "/js/debug.js": ("js/debug.js", JS), "/js/call.js": ("js/call.js", JS), "/js/i18n.js": ("js/i18n.js", JS), "/js/setup.js": ("js/setup.js", JS), "/js/updates.js": ("js/updates.js", JS), "/js/privacy.js": ("js/privacy.js", JS), "/js/safe.js": ("js/safe.js", JS), "/js/suggest.js": ("js/suggest.js", JS), "/js/ask.js": ("js/ask.js", JS),
+    "/js/tools.js": ("js/tools.js", JS), "/js/docs.js": ("js/docs.js", JS), "/js/telegram.js": ("js/telegram.js", JS), "/js/code.js": ("js/code.js", JS), "/js/wake.js": ("js/wake.js", JS), "/js/mail.js": ("js/mail.js", JS), "/js/shortcuts.js": ("js/shortcuts.js", JS), "/js/planner.js": ("js/planner.js", JS), "/js/notes.js": ("js/notes.js", JS), "/js/extras.js": ("js/extras.js", JS), "/js/phone.js": ("js/phone.js", JS), "/js/debug.js": ("js/debug.js", JS), "/js/call.js": ("js/call.js", JS), "/js/i18n.js": ("js/i18n.js", JS), "/js/setup.js": ("js/setup.js", JS), "/js/updates.js": ("js/updates.js", JS), "/js/privacy.js": ("js/privacy.js", JS), "/js/safe.js": ("js/safe.js", JS), "/js/suggest.js": ("js/suggest.js", JS), "/js/minimal.js": ("js/minimal.js", JS), "/js/ask.js": ("js/ask.js", JS),
     "/game.html": ("game.html", "text/html; charset=utf-8"),
     "/ask.html": ("ask.html", "text/html; charset=utf-8"),
     "/coder.html": ("coder.html", "text/html; charset=utf-8"), "/js/coder.js": ("js/coder.js", JS),

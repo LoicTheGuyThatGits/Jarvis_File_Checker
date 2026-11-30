@@ -54,6 +54,7 @@
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.settings-tab'));
   var curPane = 'look', searching = false, searchTimer = null, seenSearchOnce = false;
   var SYNONYMS = {
+    'interface': 'layout minimal classic simple clean calm design mode look',
     'wake word': 'hey jarvis hotword listen listening microphone mic always on', 'voice replies': 'speak speech talk read aloud tts sound',
     'dictation anywhere': 'type typing speech to text dictate hold key microphone', 'quick actions on text': 'summarise summarize translate fix grammar explain selection clipboard hotkey',
     'phone app (android)': 'android phone link pairing code mobile app network', 'gmail': 'email mail inbox imap app password google',
