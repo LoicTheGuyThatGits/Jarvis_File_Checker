@@ -80,7 +80,7 @@ st, d = call("/api/files/channel", {"channel": "main"}); st, d = call("/api/file
 assert d["updates"] == [] and "app/server.py" in d["unknown"] + d["updates"] + d["conflicts"] or d["ref"] == "main", d
 st, d = call("/api/files/repair", {"mode": "update", "changed": True}); assert st == 200 and d["packages"] and d["restart"] and pip_calls == [1], d
 assert (root / "requirements.txt").read_text() == "psutil\npypdf\n" and d["version"] == "", "main has no version"
-st, d = call("/api/restart", {}); assert st == 200 and restarts == [1]
+before = len(restarts); st, d = call("/api/restart", {}); assert st == 200 and len(restarts) == before + 1, restarts
 
 # ---------- the installer's files ----------
 ps = Path("tools/setup-jarvis.ps1").read_text(encoding="utf-8")
@@ -102,6 +102,8 @@ assert "PrivilegesRequired=lowest" in iss and "{localappdata}\\Programs\\Jarvis"
 listed = {f["path"] for f in json.loads(Path("manifest.json").read_text())["files"]}
 assert "tools/setup-jarvis.ps1" in listed and "filecheck.py" in listed and "requirements.txt" in listed
 wf = Path(".github/workflows/release.yml").read_text()
-assert "installer\\jarvis.iss" in wf and "gh release create" in wf and "make_manifest.py --check" in wf
+assert "installer\\jarvis.iss" in wf and "make_manifest.py --check" in wf and "gh release create" not in wf and "tags:" not in wf, "here only test builds: releases are published in the Jarvis repository"
+assert fc.RELEASES_REPO == "LoicTheGuyThatGits/Jarvis" and fc.REPO == "LoicTheGuyThatGits/Jarvis_File_Checker"
+assert Path("installer/notes/v2026.11.30.md").exists()
 print("release ok")
 os._exit(0)

@@ -27,7 +27,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path, PurePosixPath
 
-REPO = os.environ.get("JARVIS_REPO", "LoicTheGuyThatGits/Jarvis_File_Checker")
+REPO = os.environ.get("JARVIS_REPO", "LoicTheGuyThatGits/Jarvis_File_Checker")                 # the code: files come from here, at a version's tag
+RELEASES_REPO = os.environ.get("JARVIS_RELEASES_REPO", "LoicTheGuyThatGits/Jarvis")             # the published versions (installer and notes)
 REF = os.environ.get("JARVIS_REPO_REF", "main")
 RAW_BASE = "https://raw.githubusercontent.com"          # tests point this at a local server
 MAX_FILE_BYTES, TIMEOUT = 8_000_000, 25
@@ -363,10 +364,10 @@ def whats_new(root: Path, ref: str, limit: int = 12) -> dict:
     """What an update brings, in words: the release notes for a release, or the titles of the changes since this copy's
     last update for main. {"title": ..., "lines": [...]}; empty lines when GitHub cannot tell."""
     if re.fullmatch(r"v?\d[\w.+-]{0,39}", ref or ""):
-        info = RELEASE_NOTES.get(REPO) or {}
+        info = RELEASE_NOTES.get(RELEASES_REPO) or {}
         if info.get("tag") != ref:
             latest_release()
-            info = RELEASE_NOTES.get(REPO) or {}
+            info = RELEASE_NOTES.get(RELEASES_REPO) or {}
         lines = [re.sub(r"^\s*(?:[-*•]|#+)\s*", "", l).strip() for l in (info.get("body") or "").splitlines()]
         lines = [re.sub(r"\s*(?:by @\S+ )?in https://github\.com/\S+$", "", l) for l in lines if l and not l.lstrip("*_ ").lower().startswith(("full changelog", "what's changed", "new contributors"))]
         return {"title": info.get("title") or ref, "lines": lines[:limit]}
@@ -400,8 +401,9 @@ def channel_for(root: Path) -> str:
 
 
 def latest_release(repo: str | None = None) -> str | None:
-    """The tag of the newest published release (cached for ten minutes). None when there is none or GitHub cannot be reached."""
-    key = repo or REPO
+    """The tag of the newest published release (cached for ten minutes). None when there is none or GitHub cannot be reached.
+    Releases are published in RELEASES_REPO; the same tag in REPO holds that version's files."""
+    key = repo or RELEASES_REPO
     hit = LATEST.get(key)
     if hit and time.time() - hit[1] < 600:
         return hit[0]

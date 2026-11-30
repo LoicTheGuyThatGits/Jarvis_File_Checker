@@ -9,8 +9,8 @@
   },
   {
    "path": "README.md",
-   "sha256": "9ba9fb8df972fc8fb30d716e3881326b43ed2811d4d313096e59a7de8a481411",
-   "size": 107771
+   "sha256": "54ad23ca4cfac40261e21493e5f74c3eeaf54d9bf9707c8f9f771af24732652b",
+   "size": 108044
   },
   {
    "path": "app/advisor.py",
@@ -334,8 +334,8 @@
   },
   {
    "path": "filecheck.py",
-   "sha256": "9dab59f6417e02470b65b428f37aae5022154fccb90bc8552e0a9af4e2afcc49",
-   "size": 28065
+   "sha256": "a4a7d7cc5d698fdfe85426c47f4248468fd3ed3b5576adb20b3866c1f06a053e",
+   "size": 28398
   },
   {
    "path": "install-jarvis.bat",
