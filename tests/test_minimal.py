@@ -122,6 +122,19 @@ with sync_playwright() as pw:
     if pg.is_visible("#call-screen"):
         assert pg.text_content("#m-call") == "End call" or pg.evaluate("document.getElementById('call-screen').dataset.phase") in ("idle", "ended")
         pg.evaluate("window.JarvisCall && window.JarvisCall.hangup()"); pg.wait_for_timeout(300)
+    # ---------- a long chat scrolls inside; the columns and the reactor stay where they are ----------
+    top0 = pg.evaluate("document.getElementById('m-reactor').getBoundingClientRect().top")
+    pg.evaluate("""()=>{const c=document.getElementById('conversation');for(let i=0;i<30;i++){const r=document.createElement('div');r.className='message-row assistant';
+      const b=document.createElement('div');b.className='bubble';b.textContent='A long answer number '+i+' that takes up a line or two of the conversation.';r.append(b);c.append(r)}}""")
+    pg.wait_for_timeout(200)
+    geo = pg.evaluate("({page:document.scrollingElement.scrollHeight,win:innerHeight,top:document.getElementById('m-reactor').getBoundingClientRect().top,del:document.getElementById('m-delete').getBoundingClientRect().bottom,log:document.getElementById('m-log').scrollHeight>document.getElementById('m-log').clientHeight})")
+    assert geo["page"] <= geo["win"] and geo["top"] == top0 and geo["del"] <= geo["win"] and geo["log"], geo
+    # the rods: dashes measured in degrees, so every gap is the same
+    assert pg.get_attribute(".m-coil circle", "stroke-dasharray") == "27 9" and pg.get_attribute(".m-coil circle", "pathLength") == "360"
+    # messages fade out under the reactor: the conversation's mask is clear at the reactor and solid below the status line
+    mask = pg.evaluate("getComputedStyle(document.getElementById('m-log')).maskImage || getComputedStyle(document.getElementById('m-log')).webkitMaskImage")
+    assert "linear-gradient" in mask and pg.evaluate("parseInt(getComputedStyle(document.getElementById('m-log')).paddingTop)") > 200, mask
+    pg.evaluate("document.querySelectorAll('#conversation .message-row.assistant').forEach((r,i)=>{if(r.textContent.startsWith('A long answer'))r.remove()})")
     # ---------- Classic again: everything back where it was ----------
     pg.fill("#message", "keep me")
     pg.evaluate("window.JarvisUI.openPane('look')"); pg.select_option("#ui-mode", "classic"); pg.click("#settings-close")

@@ -419,8 +419,8 @@
   },
   {
    "path": "web/css/minimal.css",
-   "sha256": "1697778dbf3db05f6155318a0a462914b9eae2e4c19ac8a2e81cd6cf18ea2bae",
-   "size": 18539
+   "sha256": "459d3b549dfaf79667ce6aa4caf99b9bbcee36af6402261a9c6a03abc19a4ba9",
+   "size": 18416
   },
   {
    "path": "web/game.html",
@@ -504,8 +504,8 @@
   },
   {
    "path": "web/index.html",
-   "sha256": "642e3463102f8a1e2d942b279220872345417d2a04a76c18efb55346a37c10f6",
-   "size": 124046
+   "sha256": "57d7483fc85d8f9f8912ffaee1ca939755de8155724944b373165c697a8b9886",
+   "size": 124697
   },
   {
    "path": "web/js/app.js",

@@ -46,8 +46,8 @@ html[data-ui="minimal"] .m-shell{display:flex;flex-direction:column;height:100vh
 .m-t[aria-pressed="true"],.m-t.on{color:var(--m-accent)}
 
 /* ---------- three columns (they stack in a narrow window) ---------- */
-.m-cols{flex:1;min-height:0;display:flex;flex-wrap:wrap}
-.m-chats{flex:1 1 220px;max-width:260px;box-sizing:border-box;padding:22px 16px;border-right:1px solid var(--m-line);display:flex;flex-direction:column;gap:4px;min-height:0;overflow-y:auto}
+.m-cols{flex:1;min-height:0;display:flex;overflow:hidden}
+.m-chats{flex:0 1 240px;min-width:200px;max-width:260px;box-sizing:border-box;padding:22px 16px;border-right:1px solid var(--m-line);display:flex;flex-direction:column;gap:4px;min-height:0;overflow-y:auto}
 .m-new{text-align:left;color:var(--m-accent);padding:0 12px}
 .m-label{font-size:11px;letter-spacing:.14em;color:var(--m-muted);padding:14px 12px 6px}
 .m-grow{flex-grow:1}
@@ -70,10 +70,15 @@ html[data-ui="minimal"] .m-chats .chat-row.pinned .chat-title::before{color:var(
 html[data-ui="minimal"] .m-chats .chat-empty{padding:8px 12px;color:var(--m-muted);font-size:13px}
 
 /* ---------- centre ---------- */
-.m-centre{flex:999 1 480px;min-width:0;min-height:0;box-sizing:border-box;padding:28px 28px 20px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.m-centre{position:relative;flex:1 1 480px;min-width:0;min-height:0;box-sizing:border-box;padding:0 28px 20px;display:flex;flex-direction:column;align-items:center;gap:16px;
+  --m-head:254px}            /* how far down the conversation starts: the reactor (28 + 180 px), the status line and a gap */
+.m-head{position:absolute;z-index:2;top:28px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none}
 .m-status{margin:0;min-height:20px;font-size:13px;letter-spacing:.08em;color:var(--m-sec)}
-.m-log{width:100%;max-width:680px;flex:1 1 auto;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:18px;box-sizing:border-box;padding-top:32px;
-  scrollbar-width:none;-ms-overflow-style:none;-webkit-mask:linear-gradient(transparent,#000 40px);mask:linear-gradient(transparent,#000 40px)}
+.m-log{width:100%;max-width:680px;flex:1 1 auto;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:18px;box-sizing:border-box;padding-top:var(--m-head);
+  scrollbar-width:none;-ms-overflow-style:none;
+  /* older messages scroll up under the reactor and fade out there */
+  -webkit-mask:linear-gradient(transparent 0,transparent calc(var(--m-head) - 72px),#000 calc(var(--m-head) - 4px));
+  mask:linear-gradient(transparent 0,transparent calc(var(--m-head) - 72px),#000 calc(var(--m-head) - 4px))}
 .m-log::-webkit-scrollbar{display:none}
 .m-empty{margin:auto 0 0;text-align:center;font-weight:300;font-size:22px;color:#b9dde6}
 html[data-theme] .m-empty{color:var(--m-text)}
@@ -134,7 +139,7 @@ html[data-ui="minimal"] .m-input .send-button.stop-mode::before{display:none}
 .m-toggles{display:flex;flex-wrap:wrap;justify-content:center;margin-top:10px}
 
 /* ---------- system ---------- */
-.m-system{flex:1 1 220px;max-width:280px;box-sizing:border-box;padding:22px 20px;border-left:1px solid var(--m-line);display:flex;flex-direction:column;gap:18px;overflow-y:auto}
+.m-system{flex:0 1 260px;min-width:200px;max-width:280px;box-sizing:border-box;padding:22px 20px;border-left:1px solid var(--m-line);display:flex;flex-direction:column;gap:18px;overflow-y:auto}
 .m-system .m-label{padding:0}
 .m-stat-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
 .m-stat-head span:first-child{color:#b9dde6}
@@ -149,18 +154,18 @@ html[data-theme] .m-stat-head span:first-child{color:var(--m-text)}
 /* ---------- the arc reactor (180 px, layered circles; gradients from the mock) ---------- */
 .m-reactor{position:relative;width:180px;height:180px;flex-shrink:0}
 .m-reactor>div{position:absolute;border-radius:50%}
+.m-reactor>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.m-reactor circle{fill:none}
 .m-halo{inset:-80px;pointer-events:none;filter:blur(16px);
   background:radial-gradient(circle closest-side,color-mix(in srgb,var(--m-accent) 14%,transparent) 0,color-mix(in srgb,var(--m-accent) 8%,transparent) 35%,color-mix(in srgb,var(--m-accent) 3%,transparent) 65%,transparent 100%);
   transition:transform .12s ease,opacity .12s ease}
 .m-base{inset:0;background:radial-gradient(circle closest-side,var(--m-disc) 0 92%,transparent 100%)}
-.m-ticks{inset:0;opacity:.55;background:repeating-conic-gradient(var(--m-accent) 0 .6deg,transparent .6deg 4deg);
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
-.m-arcs{inset:10px;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--m-accent) 90%,transparent));
-  background:conic-gradient(var(--m-ring) 0 64deg,transparent 0 82deg,var(--m-ring) 0 150deg,transparent 0 158deg,var(--m-ring) 0 232deg,transparent 0 262deg,var(--m-ring) 0 330deg,transparent 0 360deg);
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
-.m-coil{inset:22px;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--m-accent) 70%,transparent));
-  background:repeating-conic-gradient(from 4deg,var(--m-coil) 0 27deg,transparent 27deg 36deg);
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 15px),#000 calc(100% - 14px));mask:radial-gradient(farthest-side,transparent calc(100% - 15px),#000 calc(100% - 14px))}
+.m-ticks{opacity:.55;stroke:var(--m-accent)}
+.m-ticks circle{stroke:var(--m-accent)}
+.m-arcs circle{stroke:var(--m-ring)}
+.m-arcs{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--m-accent) 90%,transparent))}
+.m-coil circle{stroke:var(--m-coil)}
+.m-coil{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--m-accent) 70%,transparent))}
 .m-disc{inset:40px;background:var(--m-core-bg);border:2px solid color-mix(in srgb,var(--m-accent) 75%,transparent);box-shadow:inset 0 0 10px color-mix(in srgb,var(--m-accent) 45%,transparent)}
 .m-core{inset:44px;transition:transform .12s ease;
   background:radial-gradient(circle closest-side,var(--m-core-in) 0 76%,var(--m-core-mid) 84%,var(--m-accent) 91%,var(--m-core-hi) 95%,var(--m-accent) 98%,color-mix(in srgb,var(--m-accent) 40%,transparent) 100%);
@@ -184,9 +189,10 @@ html[data-theme] .m-stat-head span:first-child{color:var(--m-text)}
 /* ---------- narrow windows: the columns stack and the page scrolls ---------- */
 @media (max-width:900px){
   html[data-ui="minimal"] .m-shell{height:auto;min-height:100vh}
-  .m-chats,.m-system,.m-centre{flex-basis:100%;max-width:none}
+  .m-cols{flex-wrap:wrap;overflow:visible}
+  .m-chats,.m-system,.m-centre{flex-basis:100%;max-width:none;min-width:0}
   .m-chats,.m-system{border:none;border-bottom:1px solid var(--m-line);overflow:visible}
   .m-centre{order:-1;padding:20px 16px}
-  .m-log{max-height:60vh}
+  .m-log{flex:none;height:78vh;max-height:none}
   .m-top{padding:14px 16px}
 }

@@ -154,17 +154,20 @@
         <button type="button" class="m-t m-del" id="m-delete">Delete current chat</button>
       </aside>
       <main class="m-centre">
+        <div class="m-head">
         <div class="m-reactor" id="m-reactor" data-state="idle" role="img" aria-label="Arc reactor, shows what Jarvis is doing">
           <div class="m-halo" aria-hidden="true"></div>
           <div class="m-base" aria-hidden="true"></div>
-          <div class="m-ticks" aria-hidden="true"></div>
-          <div class="m-arcs" aria-hidden="true"></div>
-          <div class="m-coil" aria-hidden="true"></div>
+          <!-- the three rings are SVG circles with dashes measured in degrees (pathLength 360), so every gap is exactly equal -->
+          <svg class="m-ticks" viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="87" pathLength="360" stroke-width="6" stroke-dasharray="0.6 3.4" transform="rotate(-90 90 90)"/></svg>
+          <svg class="m-arcs" viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="78.25" pathLength="360" stroke-width="3.5" stroke-dasharray="64 18 68 8 74 30 68 30" transform="rotate(-90 90 90)"/></svg>
+          <svg class="m-coil" viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="61" pathLength="360" stroke-width="14" stroke-dasharray="27 9" stroke-dashoffset="-4" transform="rotate(-90 90 90)"/></svg>
           <div class="m-disc" aria-hidden="true"></div>
           <div class="m-core" aria-hidden="true"></div>
           <div class="m-name" aria-hidden="true" data-no-i18n>JARVIS</div>
         </div>
         <p class="m-status" id="m-status" role="status" data-no-i18n></p>
+        </div>
         <section class="m-log" id="m-log" aria-label="Conversation" tabindex="0">
           <p class="m-empty" id="m-empty">How can I help?</p>
         </section>
