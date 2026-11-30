@@ -131,6 +131,7 @@ with sync_playwright() as pw:
     assert geo["page"] <= geo["win"] and geo["top"] == top0 and geo["del"] <= geo["win"] and geo["log"], geo
     # the rods: dashes measured in degrees, so every gap is the same
     assert pg.get_attribute(".m-coil circle", "stroke-dasharray") == "27 9" and pg.get_attribute(".m-coil circle", "pathLength") == "360"
+    assert pg.get_attribute(".m-arcs circle", "stroke-dasharray") == "72 18" and pg.get_attribute(".m-arcs circle", "pathLength") == "360", "four equal gaps"
     # messages fade out under the reactor: the conversation's mask is clear at the reactor and solid below the status line
     mask = pg.evaluate("getComputedStyle(document.getElementById('m-log')).maskImage || getComputedStyle(document.getElementById('m-log')).webkitMaskImage")
     assert "linear-gradient" in mask and pg.evaluate("parseInt(getComputedStyle(document.getElementById('m-log')).paddingTop)") > 200, mask

@@ -504,8 +504,8 @@
   },
   {
    "path": "web/index.html",
-   "sha256": "57d7483fc85d8f9f8912ffaee1ca939755de8155724944b373165c697a8b9886",
-   "size": 124697
+   "sha256": "a5aade7e59ce04330380c5d78f02bcf9cf38a2a3e91816c622fef899d4ad7ea9",
+   "size": 124808
   },
   {
    "path": "web/js/app.js",
