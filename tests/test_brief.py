@@ -12,7 +12,7 @@ class Fake(BaseHTTPRequestHandler):
         u=urllib.parse.urlparse(self.path); q=urllib.parse.parse_qs(u.query); seen.append((u.path,q))
         if u.path=="/geo":
             n=q["name"][0].lower()
-            if n=="laconnex": return self.j({"results":[{"name":"Laconnex","admin1":"Geneva","country":"Switzerland","latitude":46.15,"longitude":6.033}]})
+            if n=="montreux": return self.j({"results":[{"name":"Montreux","admin1":"Vaud","country":"Switzerland","latitude":46.43,"longitude":6.91}]})
             if n=="paris": return self.j({"results":[{"name":"Paris","admin1":"Île-de-France","country":"France","latitude":48.85,"longitude":2.35}]})
             return self.j({})
         if u.path=="/wx":
@@ -39,27 +39,27 @@ st,o=call("/api/location"); assert st==200 and o["location"] is None
 t=call("/api/briefing")[1]["text"]; assert "Tell me your town for the weather: say “set my town to Lyon”." in t and " it is 7 degrees" not in t and not [p for p,q in seen if p=="/wx"], t
 r=call("/api/chat",{"messages":[{"role":"user","content":"what's the weather"}]})[1]["reply"]; assert r.startswith("I do not know your town yet, sir. Say “set my town to Lyon”"), r
 r=call("/api/chat",{"messages":[{"role":"user","content":"set my town to Nowhereville"}]})[1]["reply"]; assert "could not find a place called “Nowhereville”" in r, r
-r=call("/api/chat",{"messages":[{"role":"user","content":"Set my town to Laconnex."}]})[1]["reply"]; assert r=="Done, sir: the weather is now for Laconnex, Geneva, Switzerland.", r
-st,o=call("/api/location"); assert o["location"]["name"]=="Laconnex" and o["location"]["country"]=="Switzerland" and abs(o["location"]["lat"]-46.15)<1e-6
+r=call("/api/chat",{"messages":[{"role":"user","content":"Set my town to Montreux."}]})[1]["reply"]; assert r=="Done, sir: the weather is now for Montreux, Vaud, Switzerland.", r
+st,o=call("/api/location"); assert o["location"]["name"]=="Montreux" and o["location"]["country"]=="Switzerland" and abs(o["location"]["lat"]-46.43)<1e-6
 st,o=call("/api/briefing"); t=o["text"]; print(t)
-assert st==200 and "In Laconnex it is 7 degrees and overcast, though it feels like 2." in t and "high is 9 and the low is 3" in t and "65 percent chance of rain" in t and "no active timers" in t and "All systems are nominal" in t and ("Good morning" in t or "Good afternoon" in t or "Good evening" in t)
-wxq=[q for p,q in seen if p=="/wx"][-1]; assert wxq["latitude"]==["46.15"] and wxq["longitude"]==["6.033"]
+assert st==200 and "In Montreux it is 7 degrees and overcast, though it feels like 2." in t and "high is 9 and the low is 3" in t and "65 percent chance of rain" in t and "no active timers" in t and "All systems are nominal" in t and ("Good morning" in t or "Good afternoon" in t or "Good evening" in t)
+wxq=[q for p,q in seen if p=="/wx"][-1]; assert wxq["latitude"]==["46.43"] and wxq["longitude"]==["6.91"]
 # options
-t=call("/api/briefing?weather=0&reminders=0&system=0")[1]["text"]; assert "Laconnex" not in t and "timers" not in t and "nominal" not in t
+t=call("/api/briefing?weather=0&reminders=0&system=0")[1]["text"]; assert "Montreux" not in t and "timers" not in t and "nominal" not in t
 # reminders
 call("/api/chat",{"messages":[{"role":"user","content":"remind me in 20 minutes to check the oven"}]}); t=call("/api/briefing?weather=0&system=0")[1]["text"]; assert "1 active timer or reminder" in t and "check the oven" in t, t
 # commands
-r=call("/api/chat",{"messages":[{"role":"user","content":"brief me"}]})[1]["reply"]; assert "In Laconnex" in r and "oven" in r
-r=call("/api/chat",{"messages":[{"role":"user","content":"What's the weather?"}]})[1]["reply"]; assert r.startswith("In Laconnex it is 7 degrees") and "Good" not in r and "oven" not in r, r
+r=call("/api/chat",{"messages":[{"role":"user","content":"brief me"}]})[1]["reply"]; assert "In Montreux" in r and "oven" in r
+r=call("/api/chat",{"messages":[{"role":"user","content":"What's the weather?"}]})[1]["reply"]; assert r.startswith("In Montreux it is 7 degrees") and "Good" not in r and "oven" not in r, r
 for t in ["what is the weather in Paris tomorrow evening please","weather report for my essay"]: assert srv.briefing_command(t) is None, t
 # offline weather
 state["weather"]=False; srv.WEATHER_CACHE["data"]=None; r=call("/api/chat",{"messages":[{"role":"user","content":"weather"}]})[1]["reply"]; assert "cannot reach the weather service" in r, r
-t=call("/api/briefing")[1]["text"]; assert "Laconnex" not in t and "Good" in t; state["weather"]=True
+t=call("/api/briefing")[1]["text"]; assert "Montreux" not in t and "Good" in t; state["weather"]=True
 # change location
 assert call("/api/location",{"name":""})[0]==400 and call("/api/location",{"name":"Nowhereville"})[0]==404
 st,o=call("/api/location",{"name":"Paris"}); assert o["location"]["name"]=="Paris" and json.loads((tmp/"data"/"settings.json").read_text())["location"]["lat"]==48.85
 assert "In Paris it is" in call("/api/briefing")[1]["text"]
-call("/api/location",{"name":"Laconnex"})
+call("/api/location",{"name":"Montreux"})
 # other language -> translated by the model
 os.environ["JARVIS_CLOUD_API_KEY"]="k"; os.environ["JARVIS_CLOUD_BASE_URL"]=f"http://127.0.0.1:{fp}/v1"; call("/api/ai",{"provider":"cloud"})
 call("/api/language",{"language":"fr"}); o=call("/api/briefing")[1]; assert o["text"]=="Bonjour, monsieur." and o["language"]=="fr", o
@@ -71,12 +71,12 @@ with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={"width":1280,"height":900}); ctx.add_init_script(MOCK); ctx.add_init_script("if(!localStorage.getItem('jarvis-boot-mode')){localStorage.setItem('jarvis-boot-mode','never');localStorage.setItem('jarvis-voice-v1',JSON.stringify({on:true,chirp:false}))}"); pg=ctx.new_page(); errs=[]
     pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto(f"http://127.0.0.1:{port}/")
-    pg.wait_for_selector(".message-row.assistant .bubble", timeout=8000); txt=pg.inner_text(".message-row.assistant .bubble"); print("startup briefing shown:",txt[:90]); assert "In Laconnex it is 7 degrees" in txt
-    pg.wait_for_function("window.__spoken.some(s=>s.includes('Laconnex'))",timeout=6000)
-    assert json.loads(pg.evaluate("localStorage.getItem('jarvis-chats-v1')") or "[]")==[] or "Laconnex" not in pg.evaluate("localStorage.getItem('jarvis-chats-v1')")
+    pg.wait_for_selector(".message-row.assistant .bubble", timeout=8000); txt=pg.inner_text(".message-row.assistant .bubble"); print("startup briefing shown:",txt[:90]); assert "In Montreux it is 7 degrees" in txt
+    pg.wait_for_function("window.__spoken.some(s=>s.includes('Montreux'))",timeout=6000)
+    assert json.loads(pg.evaluate("localStorage.getItem('jarvis-chats-v1')") or "[]")==[] or "Montreux" not in pg.evaluate("localStorage.getItem('jarvis-chats-v1')")
     n=pg.locator(".message-row.assistant").count(); pg.reload(); pg.wait_for_timeout(2500); assert pg.locator(".message-row.assistant").count()==0, "should only brief once per start"
     # settings
-    pg.click("#open-settings"); pg.click("#tab-timers"); assert pg.input_value("#brief-place")=="Laconnex" and pg.input_value("#brief-mode")=="startup"
+    pg.click("#open-settings"); pg.click("#tab-timers"); assert pg.input_value("#brief-place")=="Montreux" and pg.input_value("#brief-mode")=="startup"
     pg.fill("#brief-place","Paris"); pg.click("#brief-find"); pg.wait_for_function("document.querySelector('#brief-note').textContent.includes('Paris, ')",timeout=5000)
     pg.uncheck("#brief-system"); pg.screenshot(path="shots/briefing.png")
     pg.click("#brief-now"); pg.wait_for_selector(".message-row.assistant .bubble",timeout=6000); t=pg.inner_text(".message-row.assistant .bubble"); assert "In Paris it is" in t and "nominal" not in t, t

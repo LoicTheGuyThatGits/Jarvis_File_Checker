@@ -18,8 +18,8 @@ CASES = {
     "Tomorrow:\n• 08:15: Maths\n• Due tomorrow: revise": "Demain :\n• 08:15: Maths\n• Pour demain : revise",
     "Added Maths to your timetable, sir: Mondays and Thursdays, 08:15–09:00 in B12.": "J'ai ajouté Maths à votre horaire, monsieur : le lundi et le jeudi, 08:15–09:00, salle B12.",
     "No revision session is running, sir. Say “start revision” to begin one.": "Aucune séance de révision en cours, monsieur. Dites « commence ma révision » pour en lancer une.",
-    "Leave in 15 min, at 07:36, sir: the bus 47 from Laconnex, village at 07:41, on time, at Genève, Bel-Air at 08:05. First lesson: Maths at 08:15.":
-        "Partez dans 15 min, à 07:36, monsieur : le bus 47 de Laconnex, village à 07:41, à l'heure, à Genève, Bel-Air à 08:05. Premier cours : Maths à 08:15.",
+    "Leave in 15 min, at 07:36, sir: the bus 47 from Riverside, village at 07:41, on time, at Genève, Cornavin at 08:05. First lesson: Maths at 08:15.":
+        "Partez dans 15 min, à 07:36, monsieur : le bus 47 de Riverside, village à 07:41, à l'heure, à Genève, Cornavin à 08:05. Premier cours : Maths à 08:15.",
 }
 for en, fr in CASES.items():
     assert R.to_french(en) == fr, (en, R.to_french(en))
