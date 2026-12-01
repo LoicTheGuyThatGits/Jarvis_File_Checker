@@ -196,3 +196,78 @@ html[data-theme] .m-stat-head span:first-child{color:var(--m-text)}
   .m-log{flex:none;height:78vh;max-height:none}
   .m-top{padding:14px 16px}
 }
+
+/* ============================================================
+   Settings in Minimal: the same panel and controls, in Minimal's look (Classic's Settings are unchanged).
+   Classic's colour shades are re-based on Minimal's palette inside the panel, so every control inside follows it.
+   ============================================================ */
+html[data-ui="minimal"] .settings-panel{
+  --accent:var(--m-accent);--ice:var(--m-bright);--text:var(--m-text);--muted:var(--m-sec);--dim:var(--m-muted);--panel:var(--m-bubble);--bg:var(--m-bg);
+  --a05:color-mix(in srgb,var(--m-accent) 5%,transparent);--a08:color-mix(in srgb,var(--m-accent) 8%,transparent);--a12:color-mix(in srgb,var(--m-accent) 12%,transparent);
+  --a20:color-mix(in srgb,var(--m-accent) 20%,transparent);--a30:color-mix(in srgb,var(--m-accent) 30%,transparent);--a45:color-mix(in srgb,var(--m-accent) 45%,transparent);
+  --a65:color-mix(in srgb,var(--m-accent) 65%,transparent);--fill:var(--m-pill);--fill-solid:var(--m-bg);--glow:none;--brk:none;
+  --hud:var(--m-sans);--disp:var(--m-sans);
+  background:var(--m-bg);border:1px solid var(--m-line);border-radius:18px;box-shadow:0 30px 90px rgba(0,0,0,.75),0 0 0 1px color-mix(in srgb,var(--m-accent) 6%,transparent);
+  color:var(--m-text);font-family:var(--m-sans)}
+html[data-ui="minimal"] .settings-panel :is(div,p,span,label,button,input,select,textarea,h1,h2,h3,h4,li,a,strong,em,small,legend,summary):not(code,kbd,pre,output,.mono){font-family:var(--m-sans)}
+html[data-ui="minimal"] .settings-backdrop{background:color-mix(in srgb,var(--m-bg) 72%,transparent);backdrop-filter:blur(4px)}
+
+/* head: the wordmark style, a round search field, a round close button */
+html[data-ui="minimal"] .settings-head{padding:14px 18px 14px 24px;border-bottom:1px solid var(--m-line)}
+html[data-ui="minimal"] .settings-head .panel-title{font:600 13px var(--m-disp);letter-spacing:.42em;color:var(--m-sec);text-shadow:none}
+html[data-ui="minimal"] .settings-head .panel-title::before{display:none}
+html[data-ui="minimal"] .settings-search{height:40px;padding:0 18px;border-radius:20px;background:var(--m-pill);border:1px solid var(--m-bline);color:var(--m-bright);font:400 14px var(--m-sans)}
+html[data-ui="minimal"] .settings-search::placeholder{color:var(--m-muted)}
+html[data-ui="minimal"] .settings-search:focus{border-color:var(--m-accent);box-shadow:none}
+html[data-ui="minimal"] .settings-close{width:40px;height:40px;border:none;border-radius:50%;color:var(--m-sec);font-size:15px}
+html[data-ui="minimal"] .settings-close:hover{background:var(--m-hover);color:var(--m-bright)}
+
+/* the list of sections: like Minimal's chat list */
+html[data-ui="minimal"] .settings-tabs{border-right:1px solid var(--m-line);padding:14px 12px}
+html[data-ui="minimal"] .settings-tabgroup{margin:16px 12px 6px;font:500 11px var(--m-sans);letter-spacing:.14em;color:var(--m-muted)}
+html[data-ui="minimal"] .settings-tabs .settings-tab{padding:9px 12px;min-height:40px;border:none;border-radius:8px;background:none;color:#b9dde6;font:400 14px var(--m-sans);letter-spacing:0;text-transform:none;text-shadow:none}
+html[data-ui="minimal"][data-theme] .settings-tabs .settings-tab{color:var(--m-text)}
+html[data-ui="minimal"] .settings-tabs .settings-tab:hover{background:var(--m-hover);border:none;color:var(--m-bright)}
+html[data-ui="minimal"] .settings-tabs .settings-tab[aria-selected="true"]{background:var(--m-current);color:var(--m-accent);border:none}
+html[data-ui="minimal"] .settings-tabs .settings-tab.has-match{color:var(--m-accent)}
+
+/* the pages */
+html[data-ui="minimal"] .settings-content{padding:22px 28px 28px}
+html[data-ui="minimal"] .pane-title{font:500 20px var(--m-sans);letter-spacing:0;text-transform:none;color:var(--m-bright)}
+html[data-ui="minimal"] .pane-intro p{font-size:14px;color:var(--m-sec)}
+html[data-ui="minimal"] .settings-group-label{font:500 11px var(--m-sans);letter-spacing:.14em;color:var(--m-muted);border-bottom-color:var(--m-line)}
+html[data-ui="minimal"] .settings-content .settings-section{background:none;border:1px solid var(--m-line);border-radius:14px;padding:16px 18px}
+html[data-ui="minimal"] .settings-content .settings-section+.settings-section{border-top:1px solid var(--m-line)}
+html[data-ui="minimal"] .settings-heading{font:500 11px var(--m-sans);letter-spacing:.14em;color:var(--m-sec);text-transform:uppercase}
+html[data-ui="minimal"] .settings-subheading{font:500 14px var(--m-sans);letter-spacing:0;text-transform:none;color:var(--m-text)}
+html[data-ui="minimal"] .settings-field label,html[data-ui="minimal"] .settings-check{font:400 14px var(--m-sans);letter-spacing:0;color:var(--m-text)}
+html[data-ui="minimal"] .settings-note{font:400 13px/1.55 var(--m-sans);color:var(--m-sec)}
+html[data-ui="minimal"] .settings-panel :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--m-accent)}
+/* fields: soft rounded boxes */
+html[data-ui="minimal"] .settings-panel :is(select,input[type=text],input[type=email],input[type=password],input[type=number],input[type=time],input[type=date],input[type=datetime-local],input[type=url],input[type=search]:not(.settings-search),textarea),
+html[data-ui="minimal"] .settings-panel .inline-form input{min-height:40px;border-radius:10px;background:var(--m-pill);border:1px solid var(--m-bline);color:var(--m-bright);font:400 14px var(--m-sans);letter-spacing:0;box-shadow:none}
+html[data-ui="minimal"] .settings-panel :is(select,input,textarea):focus{border-color:var(--m-accent);box-shadow:none}
+/* buttons: quiet pills */
+html[data-ui="minimal"] .settings-panel :is(.settings-action,.inline-form button,.quick-buttons button){min-height:40px;height:auto;padding:0 18px;border-radius:20px;background:none;border:1px solid var(--m-bline);
+  color:var(--m-bright);font:500 13px var(--m-sans);letter-spacing:0;text-transform:none;box-shadow:none;clip-path:none}
+html[data-ui="minimal"] .settings-panel :is(.settings-action,.inline-form button,.quick-buttons button):hover:not(:disabled){border-color:var(--m-accent);color:var(--m-accent);background:none;box-shadow:none}
+html[data-ui="minimal"] .settings-panel .settings-action.danger{border-color:color-mix(in srgb,var(--m-red) 55%,transparent);background:none;color:var(--m-delete)}
+html[data-ui="minimal"] .settings-panel .settings-action.danger:hover{border-color:var(--m-red);color:#ffb0a8}
+/* lists inside Settings (tools, devices, routines…) */
+html[data-ui="minimal"] .settings-panel .tool-item{border:1px solid var(--m-line);border-radius:10px;background:var(--m-pill);font:400 14px var(--m-sans)}
+html[data-ui="minimal"] .settings-panel .tool-item.editing{outline-color:var(--m-accent)}
+html[data-ui="minimal"] .settings-panel ::-webkit-scrollbar{width:8px}
+html[data-ui="minimal"] .settings-panel ::-webkit-scrollbar-thumb{background:var(--m-line);border-radius:4px}
+html[data-ui="minimal"] .settings-panel ::-webkit-scrollbar-track{background:transparent}
+@media(max-width:700px){
+  html[data-ui="minimal"] .settings-panel{border-radius:0}
+  html[data-ui="minimal"] .settings-tabs .settings-tab{border:1px solid var(--m-line)}
+}
+html[data-ui="minimal"] .settings-panel .theme-option{border-radius:12px;padding:10px;border-color:var(--m-line);background:var(--m-pill)}
+html[data-ui="minimal"] .settings-panel .theme-option:hover{border-color:var(--m-bline)}
+html[data-ui="minimal"] .settings-panel .theme-option[aria-checked="true"]{border-color:var(--m-accent);box-shadow:none}
+html[data-ui="minimal"] .settings-panel .theme-swatch{border-radius:7px}
+html[data-ui="minimal"] .settings-panel .theme-option{font:500 14px var(--m-sans);letter-spacing:0;text-transform:none;color:var(--m-bright)}
+html[data-ui="minimal"] .settings-panel .theme-option small{font:400 13px var(--m-sans);letter-spacing:0;color:var(--m-sec)}
+html[data-ui="minimal"] .settings-panel .theme-option[aria-checked="true"]{background:var(--m-current)}
+html[data-ui="minimal"] .settings-panel .settings-note+.settings-field{margin-top:16px}

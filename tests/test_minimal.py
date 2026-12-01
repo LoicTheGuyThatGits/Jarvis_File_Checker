@@ -51,7 +51,12 @@ with sync_playwright() as pw:
     classic_box = pg.evaluate("JSON.stringify(document.getElementById('composer').getBoundingClientRect())")
     # ---------- switch in Settings, with a draft and Voice on ----------
     pg.fill("#message", "half a thought"); pg.click("#voice-toggle"); assert pg.get_attribute("#voice-toggle", "aria-pressed") == "true"
-    pg.evaluate("window.JarvisUI.openPane('look')"); pg.select_option("#ui-mode", "minimal"); pg.click("#settings-close")
+    pg.evaluate("window.JarvisUI.openPane('look')")
+    LOOK = "(()=>{const p=getComputedStyle(document.getElementById('settings')),t=getComputedStyle(document.querySelector('.settings-tab'));return [p.borderTopLeftRadius,t.textTransform,p.backgroundImage==='none']})()"
+    assert pg.evaluate(LOOK)[:2] == ["0px", "uppercase"], "Classic's Settings as before"
+    pg.select_option("#ui-mode", "minimal")
+    assert pg.evaluate(LOOK) == ["18px", "none", True], "Settings take Minimal's look"
+    pg.click("#settings-close")
     assert pg.get_attribute("html", "data-ui") == "minimal" and pg.is_visible("#m-shell") and pg.is_hidden(".shell")
     assert pg.evaluate("document.getElementById('conversation').parentNode.id") == "m-log" and pg.evaluate("document.getElementById('composer').parentNode.id") == "m-input-slot"
     assert pg.input_value("#message") == "half a thought", "the draft comes along"
