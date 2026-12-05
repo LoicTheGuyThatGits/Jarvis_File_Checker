@@ -48,7 +48,7 @@ for t, want in [("pack my bag", {"do": "list", "when": None}), ("pack my bag for
                 ("remove the bus pass from my bag", {"do": "remove", "items": ["bus pass"]}), ("my bag is packed", {"do": "packed", "all": True}),
                 ("I packed my calculator", {"do": "packed", "items": ["calculator"]})]:
     assert bg.command(t) == want, (t, bg.command(t))
-for t in ("remind me to bring my laptop tomorrow", "take my medicine tomorrow", "what do I need to bring tomorrow?", "pack the car for the trip"):
+for t in ("remind me to bring my laptop tomorrow", "take my medicine tomorrow", "what do I need to bring tomorrow?", "pack the car for the trip", "I need to pack my sports bag, and what's on tomorrow"):
     assert bg.command(t) is None, t
 B = bg.Bag(tmp / "data" / "bag-test.json")
 B.add_always(["keys", "Keys", "bus pass"]); assert B.data()["always"] == ["keys", "bus pass"]

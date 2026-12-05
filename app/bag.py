@@ -251,6 +251,8 @@ def command(text: str) -> dict | None:
     t = re.sub(r"\s+please$", "", t.rstrip(" ?.!"), flags=re.I).strip()
     if re.match(r"remind\s+me\b", t, re.I):
         return None                                              # "remind me to bring…" is a reminder
+    if ("?" in (text or "") or re.search(r"\b(?:what|what's|whats|when|where|how|why|who|which|tell|show\s+me|remind)\b", t, re.I)) and not LIST.fullmatch(t) and not LEFT.fullmatch(t):
+        return None                                              # a question or a second request: not something to pack
     m = LEFT.fullmatch(t)
     if m:
         when = m.group("whenl") or m.group("whenm")

@@ -2057,7 +2057,7 @@ def proactive_tick(now: float, due: list[dict]) -> None:
     if watch["mail"] and now - ALERT_STATE["mail_at"] >= 300:
         ALERT_STATE["mail_at"] = now
         threading.Thread(target=proactive_mail_check, daemon=True).start()
-    message = None if focus_obj().quiet(now) else engine.next_message(now, urgent_only=game_active())   # nothing interrupts a focus session; only urgent things a game
+    message = None if focus_obj().quiet(now) else (engine.next_message(now, urgent_only=True) if game_active() else engine.next_message(now))   # nothing interrupts a focus session; only urgent things a game
     if message:
         threading.Thread(target=proactive_deliver, args=(message, cfg), daemon=True).start()
 
