@@ -301,6 +301,14 @@ function addClipboardCard(items) {
   });
   section.append(list);conversation.append(section);scrollDown();
 }
+/* a journal entry written in the chat is kept in the journal only: the saved chat gets a placeholder instead */
+function hideJournalEntry() {
+  const note=tr('(Journal entry: kept in your journal only)');
+  for(let i=history.length-1;i>=0;i--){if(history[i].role==='user'){const was=history[i].content;history[i].content=note;const chat=activeChat();if(chat&&chat.title===was.slice(0,36)+(was.length>36?'…':''))chat.title='New chat';break}}
+  const rows=conversation.querySelectorAll('.message-row.user');const last=rows[rows.length-1];
+  if(last){const b=last.querySelector('.bubble');if(b){b.textContent=note;b.classList.add('private-note')}}
+  saveHistory();
+}
 function addScreenPreview(base64) {
   const row=document.createElement('div');row.className='screen-preview-row';
   const image=document.createElement('img');image.className='screen-preview';image.alt='Screenshot shared with Jarvis for computer control';image.src=`data:image/jpeg;base64,${base64}`;
@@ -399,7 +407,7 @@ async function sendMessage(text) {
     if(live.row&&!data.cancelled)renderBubble(live.bubble,reply);else replyRow=addMessage('assistant',reply);
     if(data.debug&&window.JarvisDebug)window.JarvisDebug.attach(data.debug,replyRow);
     if(data.speed&&replyRow)addSpeedLine(replyRow,data.speed);
-    history.push({role:'assistant',content:reply,...(data.retry&&!data.action?{retry:1}:{})});saveHistory();window.dispatchEvent(new CustomEvent('jarvis:reply',{detail:{text:reply,streamed:!!live.row&&!data.cancelled,cancelled:!!data.cancelled,language:data.language||null}}));if(data.files)addFileResults(data.files,data.files_truncated,data.files_note,data.files_heading);if(data.download)addDownloadCard(data.download);if(data.clipboard)addClipboardCard(data.clipboard);if(data.open==='/coder.html')window.JarvisOpenCode&&window.JarvisOpenCode();if(data.sources)window.dispatchEvent(new CustomEvent('jarvis:sources',{detail:data.sources}));if(data.exchange_id&&replyRow)window.dispatchEvent(new CustomEvent('jarvis:exchange',{detail:{row:replyRow,id:data.exchange_id}}));if(data.decided&&data.decided.length&&replyRow){const why=document.createElement('div');why.className='decided-note';why.textContent='Jarvis chose: '+data.decided.map(d=>String(d).replace(/_/g,' ')).join(', ')+' · say “undo that” if this was wrong';const b=replyRow.querySelector('.bubble');if(b)b.append(why)}if(data.screenshot)addScreenPreview(data.screenshot);if(data.action)showAction(data.action);if(data.ui_language&&window.JarvisI18n&&data.ui_language!==window.JarvisI18n.code())window.JarvisI18n.set(data.ui_language);
+    history.push({role:'assistant',content:reply,...(data.retry&&!data.action?{retry:1}:{})});saveHistory();window.dispatchEvent(new CustomEvent('jarvis:reply',{detail:{text:reply,streamed:!!live.row&&!data.cancelled,cancelled:!!data.cancelled,language:data.language||null}}));if(data.files)addFileResults(data.files,data.files_truncated,data.files_note,data.files_heading);if(data.download)addDownloadCard(data.download);if(data.clipboard)addClipboardCard(data.clipboard);if(data.private==='journal')hideJournalEntry();if(window.JarvisComfort)window.JarvisComfort.reply(data);if(data.open==='/coder.html')window.JarvisOpenCode&&window.JarvisOpenCode();if(data.sources)window.dispatchEvent(new CustomEvent('jarvis:sources',{detail:data.sources}));if(data.exchange_id&&replyRow)window.dispatchEvent(new CustomEvent('jarvis:exchange',{detail:{row:replyRow,id:data.exchange_id}}));if(data.decided&&data.decided.length&&replyRow){const why=document.createElement('div');why.className='decided-note';why.textContent='Jarvis chose: '+data.decided.map(d=>String(d).replace(/_/g,' ')).join(', ')+' · say “undo that” if this was wrong';const b=replyRow.querySelector('.bubble');if(b)b.append(why)}if(data.screenshot)addScreenPreview(data.screenshot);if(data.action)showAction(data.action);if(data.ui_language&&window.JarvisI18n&&data.ui_language!==window.JarvisI18n.code())window.JarvisI18n.set(data.ui_language);
   } catch(error) {
     if(error.name==='AbortError'){
       window.dispatchEvent(new CustomEvent('jarvis:stop'));const stopped='Stopped the current prompt, '+(window.JARVIS_ADDRESS||'sir')+'.';if(live.text)history.push({role:'assistant',content:live.text});history.push({role:'assistant',content:stopped});saveHistory();addMessage('assistant',stopped);

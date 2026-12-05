@@ -38,6 +38,10 @@ if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))   # so jarvis_window and telegram_bot import however this file is loaded
 import gmail_reader
 import cliphistory
+import bag as bag_module
+import gamemode as gamemode_module
+import journal as journal_module
+import tidy as tidy_module
 import phone_link
 import web_research
 HOST = "127.0.0.1"
@@ -71,7 +75,7 @@ JS = "text/javascript; charset=utf-8"
 STATIC_FILES = {
     "/css/app.css": ("css/app.css", "text/css; charset=utf-8"), "/css/minimal.css": ("css/minimal.css", "text/css; charset=utf-8"),
     "/js/app.js": ("js/app.js", JS), "/js/ui.js": ("js/ui.js", JS), "/js/features.js": ("js/features.js", JS),
-    "/js/tools.js": ("js/tools.js", JS), "/js/docs.js": ("js/docs.js", JS), "/js/telegram.js": ("js/telegram.js", JS), "/js/code.js": ("js/code.js", JS), "/js/wake.js": ("js/wake.js", JS), "/js/mail.js": ("js/mail.js", JS), "/js/shortcuts.js": ("js/shortcuts.js", JS), "/js/planner.js": ("js/planner.js", JS), "/js/notes.js": ("js/notes.js", JS), "/js/extras.js": ("js/extras.js", JS), "/js/phone.js": ("js/phone.js", JS), "/js/debug.js": ("js/debug.js", JS), "/js/call.js": ("js/call.js", JS), "/js/i18n.js": ("js/i18n.js", JS), "/js/setup.js": ("js/setup.js", JS), "/js/updates.js": ("js/updates.js", JS), "/js/privacy.js": ("js/privacy.js", JS), "/js/safe.js": ("js/safe.js", JS), "/js/suggest.js": ("js/suggest.js", JS), "/js/minimal.js": ("js/minimal.js", JS), "/js/ask.js": ("js/ask.js", JS),
+    "/js/tools.js": ("js/tools.js", JS), "/js/docs.js": ("js/docs.js", JS), "/js/telegram.js": ("js/telegram.js", JS), "/js/code.js": ("js/code.js", JS), "/js/wake.js": ("js/wake.js", JS), "/js/mail.js": ("js/mail.js", JS), "/js/shortcuts.js": ("js/shortcuts.js", JS), "/js/planner.js": ("js/planner.js", JS), "/js/notes.js": ("js/notes.js", JS), "/js/extras.js": ("js/extras.js", JS), "/js/phone.js": ("js/phone.js", JS), "/js/debug.js": ("js/debug.js", JS), "/js/call.js": ("js/call.js", JS), "/js/i18n.js": ("js/i18n.js", JS), "/js/setup.js": ("js/setup.js", JS), "/js/updates.js": ("js/updates.js", JS), "/js/privacy.js": ("js/privacy.js", JS), "/js/safe.js": ("js/safe.js", JS), "/js/suggest.js": ("js/suggest.js", JS), "/js/minimal.js": ("js/minimal.js", JS), "/js/ask.js": ("js/ask.js", JS), "/js/comfort.js": ("js/comfort.js", JS),
     "/game.html": ("game.html", "text/html; charset=utf-8"),
     "/ask.html": ("ask.html", "text/html; charset=utf-8"),
     "/coder.html": ("coder.html", "text/html; charset=utf-8"), "/js/coder.js": ("js/coder.js", JS),
@@ -1545,7 +1549,7 @@ def timetable_extras() -> dict:
     def due(day):
         a, b = on_day(day)
         return [t["text"] for t in planner_obj().load()["tasks"] if not t.get("done") and t.get("due") and a <= t["due"] < b]
-    return {"tests": tests, "due": due}
+    return {"tests": tests, "due": due, "bag": lambda day, school=True: bag_module.extra_items(bag_obj(), day, school)}
 
 
 def timetable_events(start: datetime, end: datetime) -> list[dict]:
@@ -2053,7 +2057,7 @@ def proactive_tick(now: float, due: list[dict]) -> None:
     if watch["mail"] and now - ALERT_STATE["mail_at"] >= 300:
         ALERT_STATE["mail_at"] = now
         threading.Thread(target=proactive_mail_check, daemon=True).start()
-    message = None if focus_obj().quiet(now) else engine.next_message(now)      # nothing interrupts a focus session
+    message = None if focus_obj().quiet(now) else engine.next_message(now, urgent_only=game_active())   # nothing interrupts a focus session; only urgent things a game
     if message:
         threading.Thread(target=proactive_deliver, args=(message, cfg), daemon=True).start()
 
@@ -3217,7 +3221,7 @@ def chat_model_warm(force: bool = False) -> None:
     """Asks Ollama to load the chat model (or keep it loaded) with no time limit, so the next answer does not wait for a
     load (5 to 10 seconds). Done after a chat answer (at most every 10 minutes) and after Jarvis Code, Autopilot or a
     speed test used the graphics card for another model. Ollama still makes room when another model needs it."""
-    if not keep_loaded_on():
+    if not keep_loaded_on() or (game_active() and game_obj().config()["free_memory"]):
         return
     chat = ai_settings("chat")
     if not chat["is_local"] or (not force and time.time() - WARM["at"] < 600):
@@ -4083,6 +4087,8 @@ def awareness_capture() -> dict | None:
 
 
 def awareness_tick() -> None:
+    if game_active() and game_obj().config()["awareness"]:
+        return                                                # game mode: nothing reads the screen
     a = awareness_obj()
     if AWARE["busy"] or not a.active() or time.time() - a.last_at < a.settings()["every"] - 1:
         return
@@ -4488,6 +4494,7 @@ def alerts_tick(now: float | None = None, notify=None) -> None:
     calendar_sync_in_background()
     update_check_in_background()
     recap_tick()
+    journal_tick()
     focus_tick()
     network_watch_in_background()
     try:
@@ -6208,6 +6215,325 @@ def clipboard_reply(req: dict, source: str = "") -> tuple[str, dict]:
     return f"It is on the clipboard again, {a} ({len(text)} characters). Press Ctrl+V where you want it.", {}
 
 
+# ---------------- game mode: quiet while a game or a full-screen video is in front ----------------
+GAME: dict = {"path": None, "obj": None, "held": [], "listener": False}
+
+
+def game_obj() -> "gamemode_module.GameMode":
+    path = data_path("gamemode.json")
+    if GAME["path"] != path:
+        GAME["path"], GAME["obj"] = path, gamemode_module.GameMode(path)
+    return GAME["obj"]
+
+
+def game_active() -> bool:
+    g = GAME["obj"]
+    return bool(g is not None and g.active)
+
+
+def game_probe() -> dict | None:
+    if os.name != "nt":
+        return None
+    try:
+        info = gamemode_module.windows_fullscreen()
+    except Exception:
+        return None
+    if not info["full"]:
+        return {"full": False}
+    title, app = foreground_window()
+    return {"full": True, "app": app, "title": title, "slides": info["slides"]}
+
+
+def game_free_memory() -> None:
+    """Unloads the local models from the graphics card (Ollama loads them again on the next question)."""
+    try:
+        if not ai_settings("chat")["is_local"]:
+            return
+        for m in ollama_json("/api/ps", timeout=4).get("models", []):
+            name = m.get("name") or m.get("model")
+            if name:
+                ollama_json("/api/generate", {"model": name, "keep_alive": 0}, timeout=30)
+                game_obj().freed = True
+    except Exception:
+        pass
+
+
+def game_listener(pause: bool) -> None:
+    vl = sys.modules.get("voice_listener")
+    listener = getattr(vl, "LISTENER", None) if vl else None
+    if listener is None:
+        return
+    if pause and not listener.paused:
+        listener.paused, GAME["listener"] = True, True
+    elif not pause and GAME["listener"]:
+        listener.paused, GAME["listener"] = False, False
+
+
+def game_changed(change: str, now: float, announce: bool = True) -> str:
+    """Carries out the start or the end of game mode. Returns what Jarvis says about it."""
+    g = game_obj()
+    cfg = g.config()
+    if change == "start":
+        print(f"[jarvis] game mode on ({g.reason}{', ' + g.app if g.app else ''})")
+        if cfg["free_memory"]:
+            threading.Thread(target=game_free_memory, name="jarvis-game-free", daemon=True).start()
+        if cfg["wake_word"]:
+            game_listener(True)
+        publish_event({"type": "game", "active": True, "kind": g.kind, "app": g.app})
+        return g.started_text()
+    game_listener(False)
+    if g.freed:
+        g.freed = False
+        chat_model_warm(force=True)
+    held, GAME["held"] = GAME["held"], []
+    try:
+        waiting = len(proactive_obj().pending)
+    except Exception:
+        waiting = 0
+    text = g.ended_text(now, len(held) + waiting, g.since)
+    print(f"[jarvis] game mode off after {int((now - g.since) // 60)} min; {len(held) + waiting} held")
+    publish_event({"type": "game", "active": False})
+    if announce:
+        publish_event({"type": "proactive", "id": f"game-{int(now)}", "text": text, "chat": True, "speak": False})
+    for event in held:
+        publish_event(event)
+    return text
+
+
+def game_tick(now: float | None = None) -> None:
+    now = time.time() if now is None else now
+    change = game_obj().observe(game_probe(), now)
+    if change:
+        game_changed(change, now)
+
+
+def game_reply(req: dict, offsite: bool) -> str:
+    g, now = game_obj(), time.time()
+    if req["do"] == "ask":
+        if g.active:
+            mins = int((now - g.since) // 60)
+            how = f" (it switched on by itself when {g.app} filled the screen)" if g.reason == "auto" and g.app else ""
+            return f"Yes, sir: game mode has been on for {mins} min{how}. Say “game mode off” to end it."
+        auto = g.config()["auto"]
+        return ("No, sir: game mode is off. It switches on by itself when a game or a video fills the screen." if auto else
+                "No, sir: game mode is off, and switching on by itself is off too (Settings > PC & network > Game mode).")
+    if req["do"] == "on":
+        if offsite:
+            return "Game mode can only be switched on at the PC, sir."
+        change = g.turn(True, now)
+        return game_changed(change, now) if change else "Game mode is already on, sir. It stays on until you say “game mode off”."
+    change = g.turn(False, now)
+    if not change:
+        return "Game mode is already off, sir."
+    return game_changed(change, now, announce=False)
+
+
+# ---------------- pack my bag ----------------
+BAG: dict = {"path": None, "obj": None}
+
+
+def bag_obj() -> "bag_module.Bag":
+    path = data_path("bag.json")
+    if BAG["path"] != path:
+        BAG["path"], BAG["obj"] = path, bag_module.Bag(path)
+    return BAG["obj"]
+
+
+def bag_lessons(day: date) -> list[dict]:
+    return timetable_module.lessons_on(timetable_obj(), day, day_off)
+
+
+def bag_due(day: date) -> list[str]:
+    """Homework handed in that day on paper (what goes in on Google Classroom is not packed)."""
+    a = datetime.combine(day, datetime.min.time()).timestamp()
+    out = []
+    for t in homework_module.pending(planner_obj()):
+        if t.get("due") and a <= t["due"] < a + 86400 and (t.get("homework") or {}).get("source", "chat") != "classroom":
+            out.append(t["text"])
+    return out
+
+
+def bag_day(now: datetime, when: str | None = None) -> date | None:
+    if when:
+        return bag_module.day_from_word(when, now)
+    once_days = {o["day"] for o in bag_obj().data(now.date())["once"]}
+
+    def first(day):
+        ls = bag_lessons(day)
+        return timetable_module.at(day, ls[0]["start"]) if ls else now
+    return bag_module.pick_day(now, lambda d: bool(bag_lessons(d)), once_days, first)
+
+
+def bag_card(day: date, now: datetime | None = None) -> dict:
+    now = now or datetime.now()
+    items = bag_module.checklist(bag_obj(), day, bag_lessons(day), bag_due(day))
+    done = bag_obj().ticked(day)
+    return {"day": day.isoformat(), "label": bag_module.say_day(day, now.date()), "items": [{**i, "done": i["id"] in done} for i in items]}
+
+
+def bag_reply(req: dict, now: datetime | None = None) -> tuple[str, dict]:
+    now = now or datetime.now()
+    b = bag_obj()
+    if req["do"] == "always":
+        added = b.add_always(req["items"])
+        if not added:
+            return f"{', '.join(req['items'])} {'is' if len(req['items']) == 1 else 'are'} already on your list for every school day, sir.", {}
+        return f"Noted, sir: you always bring {' and '.join(added)}. {'It' if len(added) == 1 else 'They'} will be on your list every school day.", {}
+    if req["do"] == "remove":
+        gone = b.remove(req["items"])
+        if not gone:
+            return (f"{', '.join(req['items'])} is not on your list of things you always bring or bring once, sir. "
+                    "What you bring for a subject is changed in Settings > Planner > Timetable."), {}
+        return f"Done, sir: {' and '.join(gone)} {'is' if len(gone) == 1 else 'are'} off your list.", {}
+    if req["do"] == "once":
+        day = bag_module.day_from_word(req["when"], now) if req.get("when") else bag_day(now)
+        if not day:
+            return "Which day is that for, sir? For example: “on Friday I need to bring the permission slip”.", {}
+        added = b.add_once(day, req["items"]) or req["items"]
+        return f"Noted, sir: {' and '.join(added)} for {bag_module.say_day(day, now.date())}. I will put {'it' if len(added) == 1 else 'them'} on that day's list.", {}
+    day = bag_day(now, req.get("when"))
+    if not day:
+        return "I do not see a school day in the coming week, sir, so there is nothing to pack.", {}
+    card = bag_card(day, now)
+    label = card["label"]
+    if req["do"] == "packed":
+        if req.get("all"):
+            b.tick(day, [i["id"] for i in card["items"]], True)
+            card = bag_card(day, now)
+            return (f"Well done, sir: everything for {label} is packed." if card["items"] else f"There is nothing on your list for {label}, sir."), {"bag": card}
+        hits, missing = [], []
+        for word in req["items"]:
+            w = word.lower()
+            found = [i for i in card["items"] if w in i["text"].lower() or i["text"].lower() in w]
+            (hits.extend(found) if found else missing.append(word))
+        if hits:
+            b.tick(day, [i["id"] for i in hits], True)
+        card = bag_card(day, now)
+        left = [i["text"] for i in card["items"] if not i["done"]]
+        text = (f"Ticked, sir. " if hits else "") + (f"I could not find {', '.join(missing)} on the list for {label}. " if missing else "")
+        text += f"Still to pack: {', '.join(left)}." if left else f"That is everything for {label}."
+        return text.strip(), {"bag": card}
+    if not card["items"]:
+        return (f"Nothing special to pack for {label}, sir; just your usual things. Say “I always bring my keys”, or “for PE I bring my sports kit”, "
+                "and it will be on the list."), {"bag": card}
+    if req["do"] == "left":
+        left = [i["text"] for i in card["items"] if not i["done"]]
+        return (f"Still to pack for {label}, sir: {', '.join(left)}." if left else f"All packed for {label}, sir."), {"bag": card}
+    return (f"To pack for {label}, sir: {', '.join(i['text'] for i in card['items'])}. Tick them off below as you pack, "
+            "or say “I packed the calculator”."), {"bag": card}
+
+
+# ---------------- the private journal ----------------
+JOURNAL: dict = {"path": None, "obj": None}
+JOURNAL_PRIVATE = "(Journal entry: kept in your journal only)"
+
+
+def journal_obj() -> "journal_module.Journal":
+    path = data_path("journal.json")
+    if JOURNAL["path"] != path:
+        JOURNAL["path"], JOURNAL["obj"] = path, journal_module.Journal(path)
+    return JOURNAL["obj"]
+
+
+def journal_cards(entries: list[dict], today: date) -> list[dict]:
+    return [{"day": e["day"], "label": journal_module.say_day(date.fromisoformat(e["day"]), today), "text": e["text"], "mood": e["mood"]} for e in entries]
+
+
+def journal_reply(req: dict, now: datetime | None = None) -> tuple[str, dict]:
+    """Journal text never goes in the reply itself (chats are saved): entries are shown in a card beside it."""
+    now = now or datetime.now()
+    j = journal_obj()
+    if req["do"] == "add":
+        j.add(req["text"], req.get("mood"), now.date())
+        return ("Saved in your journal for today, sir. It stays on this PC only: it is not kept in this chat and never sent anywhere. "
+                "Say “open my journal” to read or change it."), {"private": "journal"}
+    if req["do"] == "open":
+        return "Here is your journal, sir.", {"open": "journal"}
+    if req["do"] == "nudge":
+        cfg = j.set_config({"nudge": req["on"]})
+        return ((f"I will ask how your day was at {cfg['time']}, sir, when you have not written yet." if cfg["nudge"] else
+                 "I will not ask about your day any more, sir. Your journal is still there: say “journal: …” whenever you like."), {})
+    if req["do"] == "search":
+        found = j.search(req["q"], limit=20)
+        if not found:
+            return f"Nothing in your journal mentions “{req['q']}”, sir.", {}
+        return (f"I found {len(found)} entr{'ies' if len(found) != 1 else 'y'} mentioning “{req['q']}”, sir.", {"journal": journal_cards(found, now.date())})
+    span = journal_module.span_of(req.get("when") or "", now)
+    if not span:
+        return "Which day, sir? For example “what did I write in my journal yesterday” or “read my journal for last week”.", {}
+    first, last, label = span
+    if first == last and not re.match(r"(?:today|yesterday|the day)", label):
+        label = "on " + label
+    found = j.between(first, last)
+    if not found:
+        return f"You did not write anything {label}, sir.", {}
+    return f"Here is what you wrote {label}, sir.", {"journal": journal_cards(found[:31], now.date())}
+
+
+def journal_tick(now: datetime | None = None) -> None:
+    now = now or datetime.now()
+    try:
+        if journal_obj().nudge_due(now):
+            publish_event({"type": "proactive", "id": "journal-" + now.date().isoformat(), "chat": True, "speak": False, "pc_only": True,
+                           "text": "How was your day, sir? If you want to keep a line of it, say “journal: …” or open your journal. "
+                                   "It stays on this PC only. (Say “stop asking me about my day” to stop this question.)"})
+    except Exception as exc:
+        print(f"[jarvis] journal: {exc}")
+
+
+# ---------------- tidy Downloads ----------------
+TIDY: dict = {"plan": None}
+
+
+def tidy_log() -> Path:
+    return data_path("tidy.json")
+
+
+def tidy_card(p: dict) -> dict:
+    aside = [{"name": i["name"], "size": tidy_module.size_text(i["size"]), **({"copy_of": i["why"][len("a copy of "):]} if i["why"].startswith("a copy of ") else
+              {"days": int(re.sub(r"\D", "", i["why"]) or 0)})} for i in p["items"] if i["group"] == "cleanup"][:60]
+    return {"id": p["id"], "folder": p["folder"], "counts": p["counts"], "sort": p["sort"], "cleanup": p["cleanup"],
+            "cleanup_size": tidy_module.size_text(p["cleanup_bytes"]), "aside": aside, "aside_folder": tidy_module.ASIDE, "left": p["left"]}
+
+
+def tidy_plan() -> dict:
+    p = tidy_module.plan(tidy_module.downloads_folder())
+    TIDY["plan"] = p
+    return p
+
+
+def tidy_reply(req: dict) -> tuple[str, dict]:
+    if req["do"] == "undo":
+        r = tidy_module.undo(tidy_log())
+        if r.get("none"):
+            return "There is no tidy to undo, sir.", {}
+        audit(f"tidy Downloads undone: {r['moved_back']} files put back")
+        text = f"Done, sir: {r['moved_back']} file{'s are' if r['moved_back'] != 1 else ' is'} back where {'they were' if r['moved_back'] != 1 else 'it was'}."
+        if r["failed"]:
+            text += f" {len(r['failed'])} could not be moved back (moved or open elsewhere): {', '.join(r['failed'][:5])}."
+        return text, {}
+    try:
+        p = tidy_plan()
+    except ValueError as exc:
+        return str(exc), {}
+    return tidy_module.summary(p), ({"tidy": tidy_card(p)} if p["sort"] or p["cleanup"] else {})
+
+
+def tidy_apply(plan_id: str, cleanup: bool) -> dict:
+    p = TIDY.get("plan")
+    if not p or p["id"] != plan_id or time.time() - p["at"] > 1800:
+        raise ValueError("That list is out of date. Ask again: “tidy my downloads”.")
+    TIDY["plan"] = None
+    r = tidy_module.apply(p, cleanup, tidy_log())
+    audit(f"tidy Downloads: {r['moved']} files moved into {', '.join(r['folders'])}")
+    return r
+
+
+def open_folder(path: Path) -> None:
+    if os.name == "nt":
+        os.startfile(str(path))                       # noqa: the person's own Downloads folder, in Explorer
+
+
 def start_shortcuts_object():
     import shortcuts
     if shortcuts.SHORTCUTS is None:
@@ -6953,6 +7279,9 @@ def _event_for(item: dict, missed: bool = False) -> dict:
 
 
 def publish_event(event: dict) -> None:
+    if event.get("type") == "proactive" and not event.get("urgent") and game_active() and not str(event.get("id", "")).startswith("game-"):
+        GAME["held"] = (GAME["held"] + [event])[-20:]          # game mode: given when it ends
+        return
     if event.get("type") == "proactive" and isinstance(event.get("text"), str):
         try:
             if current_language() == "fr":              # Jarvis speaks French: its own messages (reminders, coach, bus…) too, when they are known
@@ -6960,7 +7289,7 @@ def publish_event(event: dict) -> None:
         except Exception:
             pass
     with SUBSCRIBERS_LOCK:
-        for q in list(SUBSCRIBERS) + list(PHONE_SUBSCRIBERS):
+        for q in list(SUBSCRIBERS) + ([] if event.get("pc_only") else list(PHONE_SUBSCRIBERS)):
             q.put(event)
 
 
@@ -7027,6 +7356,11 @@ def start_scheduler() -> None:
             except Exception:
                 pass
             counter += 1
+            if counter % 5 == 0:
+                try:
+                    game_tick()
+                except Exception as exc:
+                    print(f"[jarvis] game mode: {type(exc).__name__}: {exc}")
             if counter % 20 == 0:
                 try:
                     alerts_tick()
@@ -8058,6 +8392,29 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/shortcuts":
             self.send_json(200, start_shortcuts_object().public())
+            return
+        if path == "/api/game":
+            self.send_json(200, game_obj().public())
+            return
+        if path == "/api/bag":
+            now = datetime.now()
+            day = bag_day(now)
+            self.send_json(200, {**bag_obj().data(now.date()), "card": bag_card(day, now) if day else None})
+            return
+        if path == "/api/journal":
+            if self._from_phone:
+                self.send_json(403, {"error": "Your journal stays at the PC."})
+            else:
+                q = (parse_qs(urlparse(self.path).query).get("q") or [""])[0].strip()
+                items = journal_obj().search(q, limit=200) if q else journal_obj().entries()
+                self.send_json(200, {"entries": items[:400], "total": len(items), "config": journal_obj().config(), "today": date.today().isoformat()})
+            return
+        if path == "/api/tidy":
+            if self._from_phone:
+                self.send_json(403, {"error": "Tidying your Downloads works at the PC only."})
+            else:
+                last = tidy_module.last_tidy(tidy_log())
+                self.send_json(200, {"folder": str(tidy_module.downloads_folder()), "undo": {"at": last["at"], "moved": len(last["moves"])} if last else None})
             return
         if path == "/api/clipboard":
             if self._from_phone:
@@ -9178,6 +9535,93 @@ class Handler(BaseHTTPRequestHandler):
                         audit("deleted from Your data: " + ", ".join(out["deleted"]))
                         self.send_json(200, {**out, "restart": True})
                         restart_jarvis()              # forget what was loaded in memory, so nothing is written back
+            elif path == "/api/game":
+                if self._from_phone:
+                    self.send_json(403, {"error": "Game mode is changed at the PC."})
+                else:
+                    g = game_obj()
+                    try:
+                        if isinstance(payload.get("active"), bool):
+                            change = g.turn(payload["active"])
+                            if change:
+                                game_changed(change, time.time(), announce=True)
+                        settings_part = {k: payload[k] for k in ("auto", "awareness", "free_memory", "wake_word", "ignore") if k in payload}
+                        if settings_part:
+                            g.set(settings_part)
+                            if game_active() and "wake_word" in settings_part:
+                                game_listener(bool(g.config()["wake_word"]))
+                        self.send_json(200, g.public())
+                    except ValueError as exc:
+                        self.send_json(400, {"error": str(exc)})
+            elif path == "/api/bag":
+                b, now = bag_obj(), datetime.now()
+                try:
+                    if isinstance(payload.get("always_add"), str):
+                        items = bag_module.split_items(payload["always_add"])
+                        if not items:
+                            raise ValueError("Write what you always bring.")
+                        b.add_always(items)
+                    elif isinstance(payload.get("once_add"), dict):
+                        day = date.fromisoformat(str(payload["once_add"].get("day", "")))
+                        items = bag_module.split_items(str(payload["once_add"].get("item", "")))
+                        if not items:
+                            raise ValueError("Write what to bring.")
+                        b.add_once(day, items)
+                    elif isinstance(payload.get("remove"), str):
+                        when = payload.get("day")
+                        b.remove([payload["remove"]], date.fromisoformat(when) if when else None)
+                    elif isinstance(payload.get("tick"), dict):
+                        t = payload["tick"]
+                        b.tick(date.fromisoformat(str(t.get("day", ""))), [str(t.get("id", ""))[:8]], t.get("done") is not False)
+                    else:
+                        raise ValueError("Nothing to do.")
+                    day = bag_day(now)
+                    self.send_json(200, {**b.data(now.date()), "card": bag_card(day, now) if day else None})
+                except ValueError as exc:
+                    self.send_json(400, {"error": str(exc) if "isoformat" not in str(exc) else "That date is not valid."})
+            elif path == "/api/journal":
+                j = journal_obj()
+                if self._from_phone:
+                    self.send_json(403, {"error": "Your journal stays at the PC."})
+                else:
+                    try:
+                        if isinstance(payload.get("config"), dict):
+                            self.send_json(200, {"config": j.set_config(payload["config"])})
+                        elif isinstance(payload.get("delete"), str):
+                            gone = j.delete(date.fromisoformat(payload["delete"]))
+                            self.send_json(200, {"deleted": gone})
+                        elif isinstance(payload.get("day"), str) and isinstance(payload.get("text"), str):
+                            day = date.fromisoformat(payload["day"])
+                            if day > date.today():
+                                raise ValueError("That day has not happened yet.")
+                            mood = payload.get("mood") if payload.get("mood") in (1, 2, 3, 4, 5) else None
+                            self.send_json(200, {"entry": j.put(day, payload["text"], mood)})
+                        else:
+                            self.send_json(400, {"error": "Nothing to do."})
+                    except ValueError as exc:
+                        self.send_json(400, {"error": str(exc) if "isoformat" not in str(exc) else "That date is not valid."})
+            elif path == "/api/tidy":
+                if self._from_phone:
+                    self.send_json(403, {"error": "Tidying your Downloads works at the PC only."})
+                else:
+                    try:
+                        if payload.get("plan") is True:
+                            p = tidy_plan()
+                            self.send_json(200, {"text": tidy_module.summary(p), "card": tidy_card(p) if p["sort"] or p["cleanup"] else None})
+                        elif isinstance(payload.get("apply"), str):
+                            self.send_json(200, tidy_apply(payload["apply"], payload.get("cleanup") is True))
+                        elif payload.get("undo") is True:
+                            text, _ = tidy_reply({"do": "undo"})
+                            self.send_json(200, {"text": text, "undo": None})
+                        elif payload.get("open") in ("downloads", "aside"):
+                            folder = tidy_module.downloads_folder()
+                            target = folder / tidy_module.ASIDE if payload["open"] == "aside" else folder
+                            open_folder(target if target.is_dir() else folder)
+                            self.send_json(200, {"ok": True})
+                        else:
+                            self.send_json(400, {"error": "Nothing to do."})
+                    except ValueError as exc:
+                        self.send_json(400, {"error": str(exc)})
             elif path == "/api/clipboard":
                 clip = clip_obj()
                 if self._from_phone:
@@ -10057,6 +10501,32 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 clip_text, clip_extra = clipboard_reply(clip_req, str(payload.get("source") or ""))
                 self.send_json(200, {"reply": clip_text, "action": None, **clip_extra})
+            return
+        journal_req = journal_module.command(latest)
+        if journal_req is not None:
+            self._chat_in = None                            # never in the chat history, so never learned from either
+            if self._offsite:
+                self.send_json(200, {"reply": "Your journal stays at the PC, sir.", "action": None, **({"private": "journal"} if journal_req["do"] == "add" else {})})
+            else:
+                journal_text, journal_extra = journal_reply(journal_req)
+                self.send_json(200, {"reply": journal_text, "action": None, **journal_extra})
+            return
+        game_req = gamemode_module.command(latest)
+        if game_req is not None:
+            self.send_json(200, {"reply": game_reply(game_req, self._offsite), "action": None})
+            return
+        tidy_req = tidy_module.command(latest)
+        if tidy_req is not None:
+            if self._offsite:
+                self.send_json(200, {"reply": "Tidying your Downloads works at the PC only, sir.", "action": None})
+            else:
+                tidy_text, tidy_extra = tidy_reply(tidy_req)
+                self.send_json(200, {"reply": tidy_text, "action": None, **tidy_extra})
+            return
+        bag_req = bag_module.command(latest)
+        if bag_req is not None:
+            bag_text, bag_extra = bag_reply(bag_req)
+            self.send_json(200, {"reply": bag_text, "action": None, **({} if self._offsite else bag_extra)})
             return
         clock_reply = clock_command(latest)                 # the date and time come from the PC's clock, never from the model
         if clock_reply:

@@ -49,7 +49,7 @@ with sync_playwright() as pw:
     pg.reload(); pg.wait_for_timeout(800)
     pg.evaluate("window.JarvisUI.openPane('privacy')"); pg.wait_for_selector("#privacy-groups .privacy-group")
     assert pg.locator("#privacy-outside li").count() == 12 and pg.locator("#privacy-outside li.on").count() == 5   # weather, search, telegram, updates, fonts
-    rows = pg.locator("#privacy-groups .privacy-group"); assert rows.count() == 13
+    rows = pg.locator("#privacy-groups .privacy-group"); assert rows.count() == 14
     notes = pg.locator(".privacy-group:has(button[data-key=notes])")
     assert "2 files" in notes.inner_text(), notes.inner_text()
     assert pg.is_disabled("button[data-key=training]"), "nothing kept: nothing to delete"

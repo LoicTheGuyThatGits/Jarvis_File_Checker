@@ -271,3 +271,7 @@ html[data-ui="minimal"] .settings-panel .theme-option{font:500 14px var(--m-sans
 html[data-ui="minimal"] .settings-panel .theme-option small{font:400 13px var(--m-sans);letter-spacing:0;color:var(--m-sec)}
 html[data-ui="minimal"] .settings-panel .theme-option[aria-checked="true"]{background:var(--m-current)}
 html[data-ui="minimal"] .settings-panel .settings-note+.settings-field{margin-top:16px}
+html[data-ui="minimal"] .settings-panel textarea.journal-text{border-radius:12px;background:var(--m-pill);border:1px solid var(--m-bline);color:var(--m-bright);font:400 14px/1.55 var(--m-sans)}
+html[data-ui="minimal"] .settings-panel .journal-mood{border-radius:12px;border-color:var(--m-bline)}
+html[data-ui="minimal"] :is(.bag-card,.journal-card,.tidy-card){border-radius:14px}
+.m-chips .game-chip{clip-path:none;border-radius:16px;padding:0 14px;border:1px solid var(--m-bline);background:var(--m-pill);color:var(--m-bright);font:500 11px var(--m-sans);letter-spacing:.14em}

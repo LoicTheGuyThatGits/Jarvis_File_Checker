@@ -376,7 +376,7 @@ def command(text: str, tt: Timetable, now: datetime | None = None, off=None, ext
         ls = lessons_on(tt, day, off)
         if not ls:
             return day_text(tt, day, now, off)
-        items = bring_text(ls)
+        items = ", ".join(x for x in [bring_text(ls)] + (extras or {}).get("bag", lambda d, school=True: [])(day, True) if x)
         due = (extras or {}).get("due", lambda d: [])(day)
         return (f"For {say_day(day, now.date()).replace('on ', '')}: bring {items}, sir." if items else f"Nothing special to bring {say_day(day, now.date())}, sir; just your usual things.") + \
                (" Due then: " + "; ".join(due) + "." if due else "")
@@ -387,13 +387,14 @@ def evening_note(tt: Timetable, now: datetime, off=None, extras=None) -> str | N
     """'For tomorrow, sir: you start at 08:15 with Maths in B12 and finish at 15:30. Bring: …. Test: …. Due: ….'"""
     day = now.date() + timedelta(days=1)
     ls = lessons_on(tt, day, off)
+    extras = extras or {}
     if not ls:
-        return None
+        once = extras.get("bag", lambda d, school=True: [])(day, False)        # a trip or a match on a day without lessons
+        return f"For tomorrow, sir: remember to bring {', '.join(once)}." if once else None
     parts = [f"For tomorrow, sir: you start at {ls[0]['start']} with {ls[0]['subject']}{where(ls[0])} and finish at {ls[-1]['end']} ({len(ls)} lesson{'s' if len(ls) != 1 else ''})."]
-    items = bring_text(ls)
+    items = ", ".join(x for x in [bring_text(ls)] + extras.get("bag", lambda d, school=True: [])(day, True) if x)
     if items:
         parts.append(f"Bring: {items}.")
-    extras = extras or {}
     tests = extras.get("tests", lambda d: [])(day)
     if tests:
         parts.append("Test" + ("s" if len(tests) > 1 else "") + " tomorrow: " + "; ".join(tests) + ".")

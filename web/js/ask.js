@@ -89,6 +89,11 @@
       thinking.remove(); if (!answer) answer = add('ask-a', reply); else fill(answer, reply);
       msgs.push({ role: 'assistant', content: reply }); keep(); tools(answer, reply);
       if (Array.isArray(d.clipboard)) clipList(answer, d.clipboard);
+      if (d.private === 'journal') {                     // a journal entry stays in the journal, not in this conversation
+        var note = tr('(Journal entry: kept in your journal only)');
+        for (var i = msgs.length - 1; i >= 0; i--) if (msgs[i].role === 'user') { msgs[i].content = note; break; }
+        keep(); var qs = out.querySelectorAll('.ask-q'); if (qs.length) qs[qs.length - 1].textContent = note;
+      }
       if (d.action) { var note = document.createElement('div'); note.className = 'ask-note'; note.textContent = tr('This needs your approval, which only the big Jarvis window can give. Ask it there.'); answer.append(note); }
       if (d.ui_language && window.JarvisI18n && d.ui_language !== window.JarvisI18n.code()) window.JarvisI18n.set(d.ui_language);
     }).catch(function (e) {

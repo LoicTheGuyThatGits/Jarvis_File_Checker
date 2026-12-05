@@ -320,6 +320,18 @@ def _hw_list(day, subject, now):
 
 # (pattern on the cleaned sentence, English command or a function building it)
 RULES: list[tuple[str, object]] = [
+    # --- journal, game mode, Downloads, school bag ---
+    (r"cher\s+journal\s*[:,]\s*(.+)", lambda m, now: f"journal: {m.group(1)}"),
+    (r"(?:ouvre|montre)(?:[- ]moi)?\s+mon\s+journal", "open my journal"),
+    (r"(?:cherche|trouve)\s+(.+?)\s+dans\s+mon\s+journal", lambda m, now: f"search my journal for {m.group(1)}"),
+    (r"(?:active[rz]?|lance[rz]?|mets?|passe\s+en)\s+(?:le\s+)?mode\s+jeu|je\s+(?:vais\s+)?joue[rs]?(?:\s+(?:à\s+un\s+jeu|aux\s+jeux(?:\s+vidéo)?))?(?:\s+maintenant)?", "game mode on"),
+    (r"(?:désactive[rz]?|desactive[rz]?|arrête[rz]?|arrete[rz]?|quitte[rz]?|coupe[rz]?)\s+(?:le\s+)?mode\s+jeu|j['’]ai\s+fini\s+de\s+jouer", "game mode off"),
+    (r"(?:range[rz]?|trie[rz]?|nettoie[rz]?|organise[rz]?)\s+(?:mes|le\s+dossier(?:\s+des)?)\s+t[ée]l[ée]chargements", "tidy my downloads"),
+    (r"annule[rz]?\s+le\s+rangement(?:\s+des\s+t[ée]l[ée]chargements)?", "undo the tidy"),
+    (r"(?:aide[- ]moi\s+à\s+)?(?:fais|faire|prépare[rz]?|prepare[rz]?)\s+mon\s+(?:sac|cartable)(?:\s+pour\s+demain)?|qu['’]est-ce\s+que\s+je\s+(?:dois\s+)?mets?\s+dans\s+mon\s+(?:sac|cartable)(?:\s+pour\s+demain)?", "pack my bag"),
+    (r"qu['’]est-ce\s+qu['’]il\s+me\s+reste\s+à\s+(?:mettre\s+dans\s+mon\s+sac|ranger)|mon\s+sac\s+est[- ]il\s+prêt", "what's left to pack"),
+    (r"mon\s+sac\s+est\s+(?:prêt|fait)|j['’]ai\s+(?:tout\s+)?fini\s+mon\s+sac", "my bag is packed"),
+    (r"je\s+prends?\s+toujours\s+(.+)", lambda m, now: f"I always bring {m.group(1)}"),
     # --- homework ---
     (rf"(?:j['’]ai\s+)?(?:des\s+|mes\s+|les\s+)?devoirs?\s+(?:de\s+|d['’]|en\s+)({HW_SUBJ})(?:\s+(?:pour|à\s+rendre(?:\s+pour)?)\s+({HW_WHEN}))?\s*[:,–-]\s*(.+?)"
      rf"(?:\s*,?\s+(?:pour|à\s+rendre(?:\s+pour)?)\s+({HW_WHEN}))?", _homework),
@@ -514,7 +526,7 @@ RULES: list[tuple[str, object]] = [
     (r"(?:annule(?:[rz])?\s+(?:ça|ca|cela)|défais\s+(?:ça|ca))", "undo that"),
 ]
 COMPILED = [(re.compile(p, re.IGNORECASE), build) for p, build in RULES]
-FRENCH_HINT = re.compile(r"[éèêàùçôîûë]|\b(?:cartes|fiches|paquet|combien|quand|vacances|rebours|cours|prochain|quoi|horaire|prendre|commence|finis|moyenne|notes?|eu|semestre|moi|mes|mon|ma|une?|les?|des|du|est|sur|dans|pour|quel(?:le)?s?|qu['’]|j['’]|d['’]|l['’]|ajoute|mets|cherche|rappelle|montre|oui|minuteur|minuterie|chrono|pomodoro|concentration|agenda|calendrier|appareils|fichiers|clique[rz]?|clic|écran|surveille[rz]?|coche|note[rz]?|fiches|planifie|interroge|raccroche|appelle|appel|appels|devoirs?|classroom|enregistrement|enregistre[rz]?|regarde[rz]?|montrer)\b", re.I)
+FRENCH_HINT = re.compile(r"[éèêàùçôîûë]|\b(?:jeu|sac|cartable|cartes|fiches|paquet|combien|quand|vacances|rebours|cours|prochain|quoi|horaire|prendre|commence|finis|moyenne|notes?|eu|semestre|moi|mes|mon|ma|une?|les?|des|du|est|sur|dans|pour|quel(?:le)?s?|qu['’]|j['’]|d['’]|l['’]|ajoute|mets|cherche|rappelle|montre|oui|minuteur|minuterie|chrono|pomodoro|concentration|agenda|calendrier|appareils|fichiers|clique[rz]?|clic|écran|surveille[rz]?|coche|note[rz]?|fiches|planifie|interroge|raccroche|appelle|appel|appels|devoirs?|classroom|enregistrement|enregistre[rz]?|regarde[rz]?|montrer)\b", re.I)
 
 
 def to_english(text: str, now: datetime | None = None) -> str | None:

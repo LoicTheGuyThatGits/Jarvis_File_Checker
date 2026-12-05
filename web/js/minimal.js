@@ -16,7 +16,7 @@
 
   /* ---------- switching: the same elements, moved between the two layouts ---------- */
   var PARTS = [['chat-list', 'm-chat-slot'], ['conversation', 'm-log'], ['thinking', 'm-log'], ['live-screen', 'm-log'],
-               ['composer', 'm-input-slot'], ['undo-toast', 'm-shell'], ['timer-chip', 'm-chips'], ['wake-chip', 'm-chips'], ['aware-badge', 'm-chips']];
+               ['composer', 'm-input-slot'], ['undo-toast', 'm-shell'], ['timer-chip', 'm-chips'], ['wake-chip', 'm-chips'], ['game-chip', 'm-chips'], ['aware-badge', 'm-chips']];
   var homes = {};
   function place(toMinimal) {
     var focused = document.activeElement, caret = focused && focused.id === 'message' ? [focused.selectionStart, focused.selectionEnd] : null;

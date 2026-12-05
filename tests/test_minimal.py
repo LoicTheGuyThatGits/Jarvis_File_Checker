@@ -148,7 +148,7 @@ with sync_playwright() as pw:
     assert pg.evaluate("document.getElementById('conversation').parentNode.classList.contains('main-pane')") and pg.input_value("#message") == "keep me"
     assert pg.evaluate("document.getElementById('chat-list').parentNode.classList.contains('sidebar')") and pg.evaluate("document.getElementById('timer-chip').parentNode.classList.contains('topbar-right')")
     assert pg.get_attribute("#voice-toggle", "aria-pressed") == "true", "Voice stays on"
-    assert pg.evaluate("[...document.querySelector('.topbar-right').children].map(e=>e.id).filter(Boolean).slice(0,4).join()") == "timer-chip,wake-chip,aware-badge,call-button", "chips back in their order"
+    assert pg.evaluate("[...document.querySelector('.topbar-right').children].map(e=>e.id).filter(Boolean).slice(0,5).join()") == "timer-chip,game-chip,wake-chip,aware-badge,call-button", "chips back in their order"
     back = json.loads(pg.evaluate("JSON.stringify(document.getElementById('composer').getBoundingClientRect())"))
     assert abs(back["width"] - json.loads(classic_box)["width"]) < 2, "Classic's message box looks as before"
     pg.screenshot(path=str(tmp / "classic.png"))

@@ -159,8 +159,9 @@ class Proactive:
                                  "expires": expires if expires is not None else now + 12 * 3600})
             return True
 
-    def next_message(self, now: float | None = None) -> dict | None:
-        """What Jarvis should say right now, or None. Call it regularly; it applies every limit."""
+    def next_message(self, now: float | None = None, urgent_only: bool = False) -> dict | None:
+        """What Jarvis should say right now, or None. Call it regularly; it applies every limit.
+        urgent_only (game mode): only what cannot wait; the rest stays queued."""
         now = time.time() if now is None else now
         with self.lock:
             cfg = self.config()
@@ -170,6 +171,8 @@ class Proactive:
             chosen = list(self.pending)
             if self.quiet(now, cfg):                  # quiet hours: only an event the person planned for this time
                 chosen = [n for n in chosen if n["kind"] == "events"]
+            if urgent_only:
+                chosen = [n for n in chosen if n["urgent"]]
             if now < self.muted_until:                # "not now": only what cannot wait
                 chosen = [n for n in chosen if n["urgent"]]
             self.sent = [t for t in self.sent if now - t < 3600]
